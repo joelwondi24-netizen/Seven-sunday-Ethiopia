@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "መነሻ",
+    "products": "ምርቶች",
+    "order": "ትዕዛዝ",
+    "blog": "ብሎግ",
+    "about": "ስለ እኛ",
+    "contact": "አድራሻ",
+    "faq": "ተደጋጋሚ ጥያቄዎች",
+    "helpCenter": "የእርዳታ ማዕከል",
+    "admin": "አስተዳደር",
+    "signIn": "ይግቡ",
+    "account": "መለያ",
+    "searchPlaceholder": "ምርቶችን፣ ምድቦችን ወይም ጽሑፎችን ይፈልጉ..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product — የጥራት ምርት መገኛ",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "ሰቨን ሰንዴይ ማኑፋክቸሪንግ እና ትሬዲንግ ኃ/የተ/የግ/ማህበር ጥራት ያላቸው ምንጣፎች፣ መስገጃዎች፣ አልሙኒየም ሺቶች፣ ፍራሾች፣ ሳውንድ ፕሩፍ እና የስቲዲዮ ማትሪልያዎችን ያቀርባል።",
+    "exploreProducts": "ምርቶችን ይመልከቱ",
+    "orderNow": "አሁን ይዘዙ",
+    "learnAboutUs": "ስለ እኛ ይወቁ"
+  },
+  "sections": {
+    "categoriesTitle": "የምርት ምድቦች",
+    "categoriesSubtitle": "ሁሉንም ስምንት የሰቨን ሰንዴይ ኢትዮጵያ የምርት ምድቦች ይመልከቱ።",
+    "featuredTitle": "ተመራጭ ምርቶች",
+    "featuredSubtitle": "ትራስ — Tirase እና ኮንፈርት ብርድልብስ — Konferete berede lebese",
+    "benefitsTitle": "የአገልግሎት እና የጥራት ጥቅሞች",
+    "blogTitle": "ብሎግ እና የስራ ጥናቶች",
+    "blogSubtitle": "Read all case studies about our product — ስለ ምርቶቻችን የተዘጋጁ ጽሑፎችን ያንብቡ",
+    "videosTitle": "የምርት እና የፋብሪካ ቪዲዮዎች",
+    "appTitle": "Click here to download our app — መተግበሪያችንን ለማውረድ እዚህ ይጫኑ",
+    "staffTitle": "የአመራር እና የቡድን አባላት",
+    "newsletterTitle": "ለዜና መጽሔት ይመዝገቡ"
+  },
+  "actions": {
+    "viewProducts": "ምርቶችን ይመልከቱ",
+    "viewDetails": "ዝርዝር ይመልከቱ",
+    "orderNow": "አሁን ይዘዙ",
+    "addToCart": "ወደ ቅርጫት ጨምር",
+    "readMore": "ተጨማሪ ያንብቡ",
+    "exploreMore": "ተጨማሪ ይመልከቱ",
+    "subscribe": "ይመዝገቡ",
+    "submitOrder": "ትዕዛዝ ያስገቡ",
+    "contactForPrice": "ለዋጋ ያግኙን"
+  }
+}

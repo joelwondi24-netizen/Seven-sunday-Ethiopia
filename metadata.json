@@ -1,0 +1,6 @@
+{
+  "name": "Seven Sunday Ethiopia — Carpets & Video Studio",
+  "description": "Official carpet showcase, product catalog, customer & admin dashboards, and server-side FFmpeg Video Converter platform for Seven Sunday Manufacturing & Trading PLC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

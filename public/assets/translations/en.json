@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "order": "Order",
+    "blog": "Blog",
+    "about": "About",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "helpCenter": "Help Center",
+    "admin": "Admin",
+    "signIn": "Sign In",
+    "account": "Account",
+    "searchPlaceholder": "Search products, categories, blog..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "Seven Sunday Manufacturing & Trading PLC manufactures and supplies durable carpets, prayer mats, aluminum insulation sheets, mattresses, acoustic soundproofing, and studio materials across Ethiopia.",
+    "exploreProducts": "Explore Products",
+    "orderNow": "Order Now",
+    "learnAboutUs": "Learn About Us"
+  },
+  "sections": {
+    "categoriesTitle": "Product Categories",
+    "categoriesSubtitle": "Explore all eight Seven Sunday Ethiopia manufacturing and trading collections.",
+    "featuredTitle": "Featured Products",
+    "featuredSubtitle": "Handpicked bedding and comfort essentials — Tirase & Konferete berede lebese.",
+    "benefitsTitle": "Why Partner With Seven Sunday",
+    "blogTitle": "Latest Insights & Stories",
+    "blogSubtitle": "Read all case studies about our product",
+    "videosTitle": "Manufacturing & Product Showcase",
+    "appTitle": "Click here to download our app",
+    "staffTitle": "Leadership & Team",
+    "newsletterTitle": "Stay Updated With New Arrivals"
+  },
+  "actions": {
+    "viewProducts": "View Products",
+    "viewDetails": "View Details",
+    "orderNow": "Order Now",
+    "addToCart": "Add to Basket",
+    "readMore": "Read More",
+    "exploreMore": "Explore More",
+    "subscribe": "Subscribe",
+    "submitOrder": "Submit Order",
+    "contactForPrice": "Contact for Price"
+  }
+}

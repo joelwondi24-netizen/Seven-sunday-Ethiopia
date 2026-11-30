@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "Nyumbani",
+    "products": "Bidhaa",
+    "order": "Agiza",
+    "blog": "Blogu",
+    "about": "Kuhusu Sisi",
+    "contact": "Wasiliana",
+    "faq": "Maswali",
+    "helpCenter": "Kituo cha Msaada",
+    "admin": "Msimamizi",
+    "signIn": "Ingia",
+    "account": "Akaunti",
+    "searchPlaceholder": "Tafuta bidhaa, kategoria au makala..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product — Nyumbani kwa Bidhaa Bora",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "Seven Sunday Manufacturing & Trading PLC inatengeneza na kusambaza mazulia bora, mikeka ya maombi, karatasi za alumini, magodoro, vifaa vya kuzuia sauti na vifaa vya studio kote Ethiopia na Afrika Mashariki.",
+    "exploreProducts": "Angalia Bidhaa",
+    "orderNow": "Agiza Sasa",
+    "learnAboutUs": "Fahamu Zaidi"
+  },
+  "sections": {
+    "categoriesTitle": "Aina za Bidhaa",
+    "categoriesSubtitle": "Chunguza makundi yote manane ya bidhaa za Seven Sunday Ethiopia.",
+    "featuredTitle": "Bidhaa Maalum",
+    "featuredSubtitle": "ትራስ — Tirase na ኮንፈርት ብርድልብስ — Konferete berede lebese",
+    "benefitsTitle": "Faida za Kushirikiana Nasi",
+    "blogTitle": "Makala na Masomo ya Kesi",
+    "blogSubtitle": "Read all case studies about our product — Soma tafiti kuhusu bidhaa zetu",
+    "videosTitle": "Maonyesho ya Kiwanda na Bidhaa",
+    "appTitle": "Click here to download our app — Bonyeza hapa kupakua programu yetu",
+    "staffTitle": "Uongozi na Timu Yetu",
+    "newsletterTitle": "Jiandikishe kwa Taarifa Mpya"
+  },
+  "actions": {
+    "viewProducts": "Tazama Bidhaa",
+    "viewDetails": "Maelezo Zaidi",
+    "orderNow": "Agiza Sasa",
+    "addToCart": "Ongeza Kwenye Kikapu",
+    "readMore": "Soma Zaidi",
+    "exploreMore": "Gundua Zaidi",
+    "subscribe": "Jiandikishe",
+    "submitOrder": "Tuma Agizo",
+    "contactForPrice": "Wasiliana kwa Bei"
+  }
+}

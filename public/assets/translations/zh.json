@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "首页",
+    "products": "产品中心",
+    "order": "立即订购",
+    "blog": "案例与博客",
+    "about": "关于我们",
+    "contact": "联系我们",
+    "faq": "常见问题",
+    "helpCenter": "帮助中心",
+    "admin": "管理后台",
+    "signIn": "登录",
+    "account": "我的账户",
+    "searchPlaceholder": "搜索产品、分类或案例..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product — 优质产品之家",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "Seven Sunday Manufacturing & Trading PLC 在埃塞俄比亚制造并供应优质地毯、礼拜垫、铝箔隔热板、床垫、隔音材料以及演播室材料。",
+    "exploreProducts": "浏览产品",
+    "orderNow": "立即订购",
+    "learnAboutUs": "了解我们"
+  },
+  "sections": {
+    "categoriesTitle": "产品分类",
+    "categoriesSubtitle": "探索 Seven Sunday 埃塞俄比亚全部八大制造与贸易产品系列。",
+    "featuredTitle": "精选产品",
+    "featuredSubtitle": "精选枕头与舒适被褥系列 — Tirase & Konferete berede lebese。",
+    "benefitsTitle": "为什么选择 Seven Sunday",
+    "blogTitle": "最新洞察与案例研究",
+    "blogSubtitle": "Read all case studies about our product — 阅读产品应用案例与指南",
+    "videosTitle": "制造与产品展示",
+    "appTitle": "点击此处下载我们的应用",
+    "staffTitle": "领导与团队成员",
+    "newsletterTitle": "订阅新品与优惠动态"
+  },
+  "actions": {
+    "viewProducts": "查看产品",
+    "viewDetails": "查看详情",
+    "orderNow": "立即订购",
+    "addToCart": "加入清单",
+    "readMore": "阅读更多",
+    "exploreMore": "探索更多",
+    "subscribe": "订阅",
+    "submitOrder": "提交订单",
+    "contactForPrice": "联系询价"
+  }
+}
