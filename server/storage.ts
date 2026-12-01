@@ -757,7 +757,7 @@ function createInitialDb(): DatabaseSchema {
         id: 'usr_admin_ss',
         fullName: 'koda gdalya (Admin)',
         email: 'admin@sevensunday.et',
-        phone: '+25100000000',
+        phone: '+251-933-77-77-71',
         role: 'admin',
         passwordHash: hashPassword('Admin@SevenSunday2026'),
         emailVerified: true,
@@ -913,7 +913,7 @@ function createInitialDb(): DatabaseSchema {
       {
         id: 'faq-4',
         question: 'How can I contact Seven Sunday Ethiopia?',
-        answer: 'You can reach us by phone at +25100000000, WhatsApp at +2510101010101, email at sevensunday@gmail.com, or through the Contact page form.',
+        answer: 'You can reach us by phone or WhatsApp at +251-933-77-77-71, email at sevensunday@gmail.com, or through the Contact page form.',
         category: 'Contact',
         displayOrder: 4,
         published: true,
@@ -973,9 +973,9 @@ function createInitialDb(): DatabaseSchema {
         title: 'Seven Sunday Ethiopia — Company & Product Showcase',
         caption: 'Overview of Seven Sunday Manufacturing & Trading PLC craftsmanship and quality product lines.',
         category: 'Introduction',
-        videoUrl: '/assets/aistudio/AQO-chL9UC3_A85co4GKCnPifRtI1IHChQaPVxJDSThNMvGPdPPmd1qpAB4y3k1obGrxNmJM2MBvEKxHlSLcQ_Hrt3eISftE8UI__1__7103f1b4.mp4',
+        videoUrl: '/assets/aistudio/1130_95a2670f.mp4',
         isEmbed: false,
-        posterImage: '/assets/aistudio/branding_of_seven_sunday_website_banner_0f7f444b.png',
+        posterImage: '/assets/aistudio/branding_of_seven_sunday_barannd_6d23adff.png',
         published: true,
         createdAt: now,
       },
@@ -993,8 +993,8 @@ function createInitialDb(): DatabaseSchema {
         'A dedicated Ethiopian manufacturing and trading partner supplying carpets, prayer mats, aluminum insulation sheets, mattresses, acoustic soundproofing, studio materials, pillows, and comforters.',
       heroBannerImage: '/assets/aistudio/Asset-3_3845e79a.jpg',
       logoUrl: '/assets/aistudio/Seven_Sunday_Logo_2_desktop_addf2fa7.png',
-      phone: '+25100000000',
-      whatsapp: '+2510101010101',
+      phone: '+251-933-77-77-71',
+      whatsapp: '+251-933-77-77-71',
       email: 'sevensunday@gmail.com',
       orderNotificationEmail: 'sevensunday@gmail.com',
       addressText: 'Company street address pending verification (configurable in Admin Settings)',
@@ -1083,6 +1083,14 @@ export function loadDb(): DatabaseSchema {
       mergedSettings.mapLng = seed.settings.mapLng;
       migrated = true;
     }
+    if (mergedSettings.phone === '+25100000000' || mergedSettings.phone === '0933777771') {
+      mergedSettings.phone = '+251-933-77-77-71';
+      migrated = true;
+    }
+    if (mergedSettings.whatsapp === '+2510101010101') {
+      mergedSettings.whatsapp = '+251-933-77-77-71';
+      migrated = true;
+    }
 
     const rawCategories = parsed.categories?.length ? parsed.categories : seed.categories;
     const rawProducts = parsed.products?.length ? parsed.products : seed.products;
@@ -1152,16 +1160,66 @@ export function loadDb(): DatabaseSchema {
       return b;
     });
 
+    const rawUsers = parsed.users?.length ? parsed.users : seed.users;
+    const migratedUsers = rawUsers.map((u) => {
+      if (u.id === 'usr_admin_ss' && (u.phone === '+25100000000' || u.phone === '0933777771')) {
+        migrated = true;
+        return { ...u, phone: '+251-933-77-77-71' };
+      }
+      return u;
+    });
+
+    const rawFaqs = parsed.faqs?.length ? parsed.faqs : seed.faqs;
+    const migratedFaqs = rawFaqs.map((f) => {
+      if (
+        f.answer.includes('+25100000000') ||
+        f.answer.includes('0933777771') ||
+        f.answer.includes('+2510101010101')
+      ) {
+        migrated = true;
+        const nextAnswer = f.id === 'faq-4'
+          ? seed.faqs.find((sf) => sf.id === 'faq-4')!.answer
+          : f.answer
+              .replace(/\+25100000000/g, '+251-933-77-77-71')
+              .replace(/0933777771/g, '+251-933-77-77-71')
+              .replace(/\+2510101010101/g, '+251-933-77-77-71');
+        return { ...f, answer: nextAnswer };
+      }
+      return f;
+    });
+
+    const rawVideos = parsed.videos?.length ? parsed.videos : seed.videos;
+    const oldVideoUrl =
+      '/assets/aistudio/AQO-chL9UC3_A85co4GKCnPifRtI1IHChQaPVxJDSThNMvGPdPPmd1qpAB4y3k1obGrxNmJM2MBvEKxHlSLcQ_Hrt3eISftE8UI__1__7103f1b4.mp4';
+    const migratedVideos = rawVideos.map((v) => {
+      if (v.id === 'vid-1') {
+        let updated = v;
+        if (
+          v.posterImage === '/assets/aistudio/branding_of_seven_sunday_website_banner_0f7f444b.png' ||
+          !v.posterImage
+        ) {
+          migrated = true;
+          updated = { ...updated, posterImage: '/assets/aistudio/branding_of_seven_sunday_barannd_6d23adff.png' };
+        }
+        if (v.videoUrl === oldVideoUrl || !v.videoUrl) {
+          migrated = true;
+          updated = { ...updated, videoUrl: '/assets/aistudio/1130_95a2670f.mp4' };
+        }
+        return updated;
+      }
+      return v;
+    });
+
     dbCache = {
       categories: migratedCategories,
       products: migratedProducts,
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-      users: parsed.users?.length ? parsed.users : seed.users,
+      users: migratedUsers,
       passwordResets: Array.isArray(parsed.passwordResets) ? parsed.passwordResets : [],
       blogPosts: migratedBlogs,
       staff: parsed.staff?.length ? parsed.staff : seed.staff,
-      faqs: parsed.faqs?.length ? parsed.faqs : seed.faqs,
-      videos: parsed.videos?.length ? parsed.videos : seed.videos,
+      faqs: migratedFaqs,
+      videos: migratedVideos,
       subscribers: Array.isArray(parsed.subscribers) ? parsed.subscribers : [],
       contacts: Array.isArray(parsed.contacts) ? parsed.contacts : [],
       emailLogs: Array.isArray(parsed.emailLogs) ? parsed.emailLogs : [],

@@ -7,8 +7,11 @@ import {
   ImagePlus,
   LayoutDashboard,
   Mail,
+  Menu,
   Newspaper,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   RefreshCw,
   Settings,
@@ -16,6 +19,7 @@ import {
   Trash2,
   Users,
   Video,
+  X,
 } from 'lucide-react';
 import {
   AdminOverviewPayload,
@@ -67,6 +71,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [newVideoIsEmbed, setNewVideoIsEmbed] = useState(false);
 
+  // Responsive collapsible sidebar state
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   const loadOverview = async () => {
     setLoading(true);
     setErrorMsg(null);
@@ -88,6 +96,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
 
   useEffect(() => {
     loadOverview();
+  }, []);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
   const flashNotice = (msg: string) => {
@@ -309,25 +325,39 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
     { id: 'settings', label: 'Site Settings', icon: Settings },
   ];
 
+  const activeTabItem = tabs.find((t) => t.id === tab) || tabs[0];
+
   return (
-    <section className="py-8 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#293858] dark:text-white">
+    <section className="py-6 sm:py-8 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-screen">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#293858] dark:text-white leading-tight">
               Seven Sunday Ethiopia — Admin CMS & Operations
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Manage all 8 categories, 64 products, customer orders, staff slots, showcase videos, and company settings.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={loadOverview}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#16223B] border border-slate-300 dark:border-slate-700 text-xs font-semibold"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh Data
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen((v) => !v)}
+              aria-expanded={mobileSidebarOpen}
+              aria-controls="admin-sidebar-nav"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
+            >
+              {mobileSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <span>Sections: {activeTabItem.label}</span>
+            </button>
+            <button
+              type="button"
+              onClick={loadOverview}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] rounded-lg bg-white dark:bg-[#16223B] border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:border-[#1178B9] transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            </button>
+          </div>
         </div>
 
         {notice && (
@@ -341,32 +371,68 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
           </div>
         )}
 
-        {/* Navigation Strip */}
-        <div className="flex flex-wrap gap-1.5">
-          {tabs.map((item) => {
-            const Icon = item.icon;
-            return (
+        <div className="flex flex-col lg:flex-row gap-5 items-start">
+          {/* Collapsible Sidebar Navigation */}
+          <aside
+            id="admin-sidebar-nav"
+            aria-label="Admin sections"
+            className={`${mobileSidebarOpen ? 'block' : 'hidden'} lg:block w-full ${
+              sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+            } shrink-0 lg:sticky lg:top-24 rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-2.5 sm:p-3 transition-all`}
+          >
+            <div className="hidden lg:flex items-center justify-between px-1.5 pb-2.5 mb-2 border-b border-slate-100 dark:border-slate-800">
+              {!sidebarCollapsed && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Admin Menu
+                </span>
+              )}
               <button
-                key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  tab === item.id
-                    ? 'bg-[#1178B9] text-white'
-                    : 'bg-white dark:bg-[#16223B] text-[#293858] dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:border-[#1178B9]'
-                }`}
+                onClick={() => setSidebarCollapsed((c) => !c)}
+                aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[#F3F5F8] dark:hover:bg-[#0F172A] text-slate-500 ml-auto"
               >
-                <Icon className="w-3.5 h-3.5" />
-                {item.label}
+                {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
-            );
-          })}
-        </div>
+            </div>
+
+            <nav className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-1 gap-1.5">
+              {tabs.map((item) => {
+                const Icon = item.icon;
+                const isActive = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={item.label}
+                    onClick={() => {
+                      setTab(item.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`w-full inline-flex items-center ${
+                      sidebarCollapsed ? 'lg:justify-center lg:px-2' : 'justify-start px-3'
+                    } gap-2.5 py-2.5 min-h-[42px] rounded-xl text-xs font-semibold transition-colors text-left ${
+                      isActive
+                        ? 'bg-[#1178B9] text-white shadow-xs'
+                        : 'bg-[#F3F5F8]/70 lg:bg-transparent dark:bg-[#0F172A]/60 lg:dark:bg-transparent text-[#293858] dark:text-slate-200 hover:bg-[#F3F5F8] dark:hover:bg-[#0F172A]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className={sidebarCollapsed ? 'lg:hidden truncate' : 'truncate'}>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* Main Admin Workspace */}
+          <div className="flex-1 min-w-0 w-full space-y-6">
 
         {/* TAB 1: OVERVIEW */}
         {tab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
               {[
                 { label: 'Total Orders', val: data.stats.totalOrders },
                 { label: 'Pending Orders', val: data.stats.pendingOrders },
@@ -381,10 +447,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
               ].map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800"
+                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 min-w-0"
                 >
-                  <p className="text-[11px] font-bold uppercase text-slate-400">{kpi.label}</p>
-                  <p className="text-2xl font-extrabold text-[#293858] dark:text-white font-mono-tabular mt-1">
+                  <p className="text-[11px] font-bold uppercase text-slate-400 truncate">{kpi.label}</p>
+                  <p className="text-2xl font-extrabold text-[#293858] dark:text-white font-mono-tabular tabular-nums mt-1">
                     {kpi.val}
                   </p>
                 </div>
@@ -439,12 +505,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
 
         {/* TAB 2: ORDERS */}
         {tab === 'orders' && (
-          <div className="rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div className="rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-bold text-lg text-[#293858] dark:text-white">Customer Orders</h2>
               <a
                 href="/api/admin/orders/export"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#293858] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] rounded-lg bg-[#293858] text-white text-xs font-semibold"
               >
                 <Download className="w-3.5 h-3.5" /> Export Orders CSV
               </a>
@@ -454,17 +520,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
             ) : (
               <div className="space-y-3">
                 {data.orders.map((ord) => (
-                  <div key={ord.id} className="p-4 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] space-y-2 text-xs sm:text-sm">
+                  <div key={ord.id} className="p-4 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] space-y-2 text-xs sm:text-sm min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                      <div className="min-w-0 break-words">
                         <span className="font-bold font-mono-tabular text-[#1178B9]">{ord.orderReference}</span>{' '}
                         &middot; <strong>{ord.customerName}</strong> ({ord.phone} / {ord.email})
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <select
+                          aria-label={`Order status for ${ord.orderReference}`}
                           value={ord.status}
                           onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value as OrderRecord['status'])}
-                          className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-xs font-semibold"
+                          className="px-2.5 py-1.5 min-h-[38px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-xs font-semibold"
                         >
                           <option value="Pending">Pending</option>
                           <option value="Confirmed">Confirmed</option>
@@ -473,7 +540,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                         </select>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 break-words">
                       Delivery: {ord.deliveryAddress} ({ord.deliveryPreference}) &middot;{' '}
                       {ord.items.map((i) => `${i.name} [${i.size}] ×${i.quantity}`).join('; ')}
                     </p>
@@ -487,7 +554,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
         {/* TAB 3: PRODUCTS CRUD */}
         {tab === 'products' && (
           <div className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-3">
               <h2 className="font-bold text-lg text-[#293858] dark:text-white">
                 Products ({data.products.length})
               </h2>
@@ -509,7 +576,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                     enabled: true,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
               >
                 <Plus className="w-4 h-4" /> Add Product
               </button>
@@ -604,14 +671,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 <div className="grid sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <label className="block font-semibold mb-1">Image URL or Upload</label>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap sm:flex-nowrap gap-2">
                       <input
                         type="text"
                         value={editingProd.image || ''}
                         onChange={(e) => setEditingProd({ ...editingProd, image: e.target.value })}
-                        className="flex-1 px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                        className="flex-1 min-w-0 px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                       />
-                      <label className="inline-flex items-center gap-1 px-3 py-2 rounded bg-[#F3F5F8] dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer">
+                      <label className="inline-flex items-center gap-1 px-3 py-2 min-h-[42px] rounded bg-[#F3F5F8] dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer shrink-0">
                         <ImagePlus className="w-4 h-4" />
                         <span>Upload</span>
                         <input
@@ -628,8 +695,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                       </label>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 pt-5">
-                    <label className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-5">
+                    <label className="flex items-center gap-1.5 min-h-[38px]">
                       <input
                         type="checkbox"
                         checked={Boolean(editingProd.featured)}
@@ -637,7 +704,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                       />
                       Featured on Home
                     </label>
-                    <label className="flex items-center gap-1.5">
+                    <label className="flex items-center gap-1.5 min-h-[38px]">
                       <input
                         type="checkbox"
                         checked={editingProd.enabled !== false}
@@ -656,14 +723,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-xs"
                 />
 
-                <div className="flex gap-2">
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-[#1178B9] text-white text-xs font-semibold">
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" className="px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold">
                     Save Product
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingProd(null)}
-                    className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+                    className="px-4 py-2 min-h-[42px] rounded-lg border border-slate-300 text-xs font-semibold"
                   >
                     Cancel
                   </button>
@@ -671,7 +738,51 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
               </form>
             )}
 
-            <div className="rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            {/* Mobile Product Cards (< md) */}
+            <div className="md:hidden space-y-3">
+              {data.products.map((p) => (
+                <div
+                  key={p.id}
+                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-[#293858] dark:text-white break-words">{p.name}</p>
+                      <p className="text-[11px] font-mono-tabular text-slate-400">
+                        {p.sku} &middot; {p.size}
+                      </p>
+                    </div>
+                    <span className="shrink-0 px-2 py-0.5 rounded bg-[#F3F5F8] dark:bg-[#0F172A] text-[11px] font-semibold">
+                      {p.stockStatus}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
+                    <span className="font-mono-tabular font-bold text-[#1178B9]">
+                      {p.priceEtb !== null ? `${p.priceEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingProd(p)}
+                        className="px-3 py-1.5 min-h-[38px] rounded-lg bg-[#1178B9]/10 text-[#1178B9] font-semibold"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p.id)}
+                        className="px-3 py-1.5 min-h-[38px] rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-semibold"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop/Tablet Product Table (md+) */}
+            <div className="hidden md:block rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#F3F5F8] dark:bg-[#0F172A] uppercase text-slate-500">
                   <tr>
@@ -686,25 +797,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {data.products.map((p) => (
                     <tr key={p.id}>
-                      <td className="p-3 font-mono-tabular">{p.sku}</td>
+                      <td className="p-3 font-mono-tabular whitespace-nowrap">{p.sku}</td>
                       <td className="p-3 font-semibold">{p.name}</td>
-                      <td className="p-3 font-mono-tabular">{p.size}</td>
-                      <td className="p-3 font-mono-tabular">
+                      <td className="p-3 font-mono-tabular whitespace-nowrap">{p.size}</td>
+                      <td className="p-3 font-mono-tabular whitespace-nowrap">
                         {p.priceEtb !== null ? `${p.priceEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
                       </td>
-                      <td className="p-3">{p.stockStatus}</td>
-                      <td className="p-3 text-right space-x-2">
+                      <td className="p-3 whitespace-nowrap">{p.stockStatus}</td>
+                      <td className="p-3 text-right space-x-2 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setEditingProd(p)}
-                          className="text-[#1178B9] font-semibold hover:underline"
+                          className="text-[#1178B9] font-semibold hover:underline px-1.5 py-1"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteProduct(p.id)}
-                          className="text-rose-600 font-semibold hover:underline"
+                          className="text-rose-600 font-semibold hover:underline px-1.5 py-1"
                         >
                           Delete
                         </button>
@@ -729,7 +840,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
         {/* TAB 5: BLOG CMS */}
         {tab === 'blog' && (
           <div className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-3">
               <h2 className="font-bold text-lg text-[#293858] dark:text-white">Blog & Case Studies</h2>
               <button
                 type="button"
@@ -742,7 +853,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                     published: true,
                   })
                 }
-                className="px-4 py-2 rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
+                className="px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
               >
                 + New Article
               </button>
@@ -750,7 +861,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
             {editingBlog && (
               <form
                 onSubmit={handleSaveBlog}
-                className="p-5 rounded-xl bg-white dark:bg-[#16223B] border border-[#1178B9] space-y-3 text-xs"
+                className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#16223B] border border-[#1178B9] space-y-3 text-xs"
               >
                 <input
                   type="text"
@@ -758,7 +869,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   placeholder="Article Title"
                   value={editingBlog.title || ''}
                   onChange={(e) => setEditingBlog({ ...editingBlog, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                  className="w-full px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                 />
                 <input
                   type="text"
@@ -766,7 +877,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   placeholder="Short Summary"
                   value={editingBlog.summary || ''}
                   onChange={(e) => setEditingBlog({ ...editingBlog, summary: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                  className="w-full px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                 />
                 <textarea
                   rows={5}
@@ -776,11 +887,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   onChange={(e) => setEditingBlog({ ...editingBlog, content: e.target.value })}
                   className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                 />
-                <div className="flex gap-2">
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-[#1178B9] text-white font-semibold">
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" className="px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white font-semibold">
                     Save Article
                   </button>
-                  <button type="button" onClick={() => setEditingBlog(null)} className="px-4 py-2 rounded-lg border">
+                  <button type="button" onClick={() => setEditingBlog(null)} className="px-4 py-2 min-h-[42px] rounded-lg border">
                     Cancel
                   </button>
                 </div>
@@ -790,17 +901,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
               {data.blogPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs"
+                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <p className="font-bold text-sm">{post.title}</p>
-                    <p className="text-slate-500">{post.summary}</p>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm break-words">{post.title}</p>
+                    <p className="text-slate-500 break-words">{post.summary}</p>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    <button type="button" onClick={() => setEditingBlog(post)} className="text-[#1178B9] font-semibold">
+                    <button type="button" onClick={() => setEditingBlog(post)} className="px-3 py-1.5 min-h-[38px] rounded-lg bg-[#1178B9]/10 text-[#1178B9] font-semibold">
                       Edit
                     </button>
-                    <button type="button" onClick={() => handleDeleteBlog(post.id)} className="text-rose-600 font-semibold">
+                    <button type="button" onClick={() => handleDeleteBlog(post.id)} className="px-3 py-1.5 min-h-[38px] rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-semibold">
                       Delete
                     </button>
                   </div>
@@ -833,7 +944,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
           <div className="space-y-6">
             <form
               onSubmit={handleAddVideo}
-              className="p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
+              className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
             >
               <h2 className="font-bold text-base text-[#293858] dark:text-white">Add Showcase Video</h2>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -843,7 +954,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   placeholder="Video Title"
                   value={newVideoTitle}
                   onChange={(e) => setNewVideoTitle(e.target.value)}
-                  className="px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                  className="px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                 />
                 <input
                   type="text"
@@ -851,7 +962,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   placeholder="MP4 Path (/assets/...) or YouTube Embed URL"
                   value={newVideoUrl}
                   onChange={(e) => setNewVideoUrl(e.target.value)}
-                  className="px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                  className="px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
                 />
               </div>
               <input
@@ -859,9 +970,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 placeholder="Caption / Description"
                 value={newVideoCaption}
                 onChange={(e) => setNewVideoCaption(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                className="w-full px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
               />
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 min-h-[38px]">
                 <input
                   type="checkbox"
                   checked={newVideoIsEmbed}
@@ -869,7 +980,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 />
                 <span>Use iframe embed player (for YouTube/Vimeo embed URLs)</span>
               </label>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1178B9] text-white font-semibold">
+              <button type="submit" className="px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white font-semibold">
                 Add Showcase Video
               </button>
             </form>
@@ -878,16 +989,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
               {data.videos.map((v) => (
                 <div
                   key={v.id}
-                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs"
+                  className="p-4 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <p className="font-bold text-sm">{v.title}</p>
-                    <p className="text-slate-500">{v.videoUrl}</p>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm break-words">{v.title}</p>
+                    <p className="text-slate-500 break-all">{v.videoUrl}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteVideo(v.id)}
-                    className="inline-flex items-center gap-1 text-rose-600 font-semibold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-semibold shrink-0 self-start sm:self-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
@@ -902,7 +1013,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
           <div className="grid lg:grid-cols-12 gap-6">
             <form
               onSubmit={handleSendCampaign}
-              className="lg:col-span-5 p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs"
+              className="lg:col-span-5 p-4 sm:p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs min-w-0"
             >
               <h2 className="font-bold text-base">Send Campaign to Consented Subscribers</h2>
               <input
@@ -911,7 +1022,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 placeholder="Email Subject"
                 value={campaignSubject}
                 onChange={(e) => setCampaignSubject(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+                className="w-full px-3 py-2 min-h-[42px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
               />
               <textarea
                 rows={4}
@@ -921,20 +1032,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                 onChange={(e) => setCampaignMessage(e.target.value)}
                 className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
               />
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1178B9] text-white font-semibold">
+              <button type="submit" className="px-4 py-2 min-h-[42px] rounded-lg bg-[#1178B9] text-white font-semibold">
                 Dispatch Campaign
               </button>
             </form>
 
-            <div className="lg:col-span-7 p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 space-y-3 text-xs min-w-0">
               <h2 className="font-bold text-base">Subscribers ({data.subscribers.length})</h2>
               <div className="space-y-2 max-h-80 overflow-y-auto">
                 {data.subscribers.map((s) => (
-                  <div key={s.id} className="p-2.5 rounded-lg bg-[#F3F5F8] dark:bg-[#0F172A] flex justify-between">
-                    <span>
+                  <div key={s.id} className="p-2.5 rounded-lg bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-wrap justify-between gap-2">
+                    <span className="min-w-0 break-all">
                       <strong>{s.name}</strong> ({s.email})
                     </span>
-                    <span className={s.subscribed ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+                    <span className={`shrink-0 ${s.subscribed ? 'text-emerald-600 font-bold' : 'text-slate-400'}`}>
                       {s.subscribed ? 'Subscribed' : 'Unsubscribed'}
                     </span>
                   </div>
@@ -946,21 +1057,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
 
         {/* TAB 10: EMAIL LOGS */}
         {tab === 'emails' && (
-          <div className="rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-5 space-y-3 text-xs">
+          <div className="rounded-xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 text-xs">
             <h2 className="font-bold text-base">Transactional & Campaign Email Logs</h2>
             {data.emailLogs.length === 0 ? (
               <p className="text-slate-500">No email notifications recorded yet.</p>
             ) : (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {data.emailLogs.map((log) => (
-                  <div key={log.id} className="p-3 rounded-lg bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-wrap justify-between gap-2">
-                    <div>
+                  <div key={log.id} className="p-3 rounded-lg bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="min-w-0 break-words">
                       <p className="font-bold">{log.subject}</p>
-                      <p className="text-slate-500">
+                      <p className="text-slate-500 break-all">
                         To: {log.recipient} &middot; {log.detail}
                       </p>
                     </div>
-                    <span className="font-mono-tabular font-bold uppercase text-[#1178B9]">{log.status}</span>
+                    <span className="font-mono-tabular font-bold uppercase text-[#1178B9] shrink-0">{log.status}</span>
                   </div>
                 ))}
               </div>
@@ -1138,11 +1249,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
               </div>
             </div>
 
-            <button type="submit" className="px-6 py-2.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold">
+            <button type="submit" className="w-full sm:w-auto px-6 py-2.5 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold">
               Save Global Settings
             </button>
           </form>
         )}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -1172,7 +1285,7 @@ const CategoryRowEditor: React.FC<{
       <button
         type="button"
         onClick={() => onSave(draft)}
-        className="px-3.5 py-1.5 rounded-lg bg-[#1178B9] text-white font-semibold"
+        className="px-4 py-2 min-h-[40px] rounded-lg bg-[#1178B9] text-white font-semibold"
       >
         Save Category
       </button>
@@ -1197,31 +1310,31 @@ const StaffSlotEditor: React.FC<{
         value={draft.name}
         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
         placeholder="Full Name"
-        className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+        className="w-full px-2.5 py-2 min-h-[40px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
       />
       <input
         type="text"
         value={draft.title}
         onChange={(e) => setDraft({ ...draft, title: e.target.value })}
         placeholder="Role Title"
-        className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+        className="w-full px-2.5 py-2 min-h-[40px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
       />
       <input
         type="text"
         value={draft.phone}
         onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
         placeholder="Phone"
-        className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+        className="w-full px-2.5 py-2 min-h-[40px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
       />
       <input
         type="email"
         value={draft.email}
         onChange={(e) => setDraft({ ...draft, email: e.target.value })}
         placeholder="Email"
-        className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
+        className="w-full px-2.5 py-2 min-h-[40px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A]"
       />
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <label className="px-2.5 py-1.5 rounded border cursor-pointer">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <label className="px-3 py-2 min-h-[40px] inline-flex items-center rounded border cursor-pointer">
           Upload Photo
           <input
             type="file"
@@ -1238,7 +1351,7 @@ const StaffSlotEditor: React.FC<{
         <button
           type="button"
           onClick={() => onSave(draft)}
-          className="px-3.5 py-1.5 rounded-lg bg-[#1178B9] text-white font-semibold"
+          className="px-4 py-2 min-h-[40px] rounded-lg bg-[#1178B9] text-white font-semibold"
         >
           Save Slot
         </button>
@@ -1258,7 +1371,7 @@ const FaqRowEditor: React.FC<{
         type="text"
         value={draft.question}
         onChange={(e) => setDraft({ ...draft, question: e.target.value })}
-        className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] font-bold"
+        className="w-full px-3 py-2 min-h-[40px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] font-bold"
       />
       <textarea
         rows={2}
@@ -1269,7 +1382,7 @@ const FaqRowEditor: React.FC<{
       <button
         type="button"
         onClick={() => onSave(draft)}
-        className="px-3.5 py-1.5 rounded-lg bg-[#1178B9] text-white font-semibold"
+        className="px-4 py-2 min-h-[40px] rounded-lg bg-[#1178B9] text-white font-semibold"
       >
         Save FAQ
       </button>

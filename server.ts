@@ -1162,7 +1162,7 @@ async function startServer(): Promise<void> {
       category: (req.body?.category || 'Product Demo') as 'Introduction' | 'Manufacturing' | 'Product Demo' | 'Installation & Repair',
       videoUrl: String(req.body?.videoUrl || '').trim(),
       isEmbed: Boolean(req.body?.isEmbed),
-      posterImage: String(req.body?.posterImage || '/assets/aistudio/branding_of_seven_sunday_website_banner_0f7f444b.png').trim(),
+      posterImage: String(req.body?.posterImage || '/assets/aistudio/branding_of_seven_sunday_barannd_6d23adff.png').trim(),
       published: req.body?.published !== false,
       createdAt: new Date().toISOString(),
     };

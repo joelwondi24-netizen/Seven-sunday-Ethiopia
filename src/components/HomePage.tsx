@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -13,6 +13,8 @@ import {
   Monitor,
   Phone,
   PlayCircle,
+  Repeat,
+  RotateCcw,
   ShoppingCart,
   Smile,
   Smartphone,
@@ -190,27 +192,27 @@ export const HomePage: React.FC<HomePageProps> = ({
     <div>
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#293858] via-[#243250] to-[#1A2640] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide text-[#8CD3FF]">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 py-10 sm:py-12 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 min-w-0 space-y-5">
+            <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide text-[#8CD3FF]">
               <span>{t.hero.tagline}</span>
-              <span>&middot;</span>
+              <span aria-hidden="true">&middot;</span>
               <span>{settings.brandName}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            <h1 className="text-2xl min-[380px]:text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
               {settings.headline || t.hero.headline}
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed max-w-2xl">
               {settings.heroSubtitle || t.hero.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('products')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm shadow-sm transition-colors"
               >
                 {t.hero.exploreProducts}
                 <ArrowRight className="w-4 h-4" />
@@ -219,7 +221,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('order')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white text-[#293858] hover:bg-slate-100 font-semibold text-sm shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-lg bg-white text-[#293858] hover:bg-slate-100 font-semibold text-sm shadow-sm transition-colors"
               >
                 {t.hero.orderNow}
               </button>
@@ -227,23 +229,23 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('about')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/30 text-white hover:bg-white/10 font-semibold text-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-lg border border-white/30 text-white hover:bg-white/10 font-semibold text-sm transition-colors"
               >
                 {t.hero.learnAboutUs}
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <div className="rounded-2xl overflow-hidden border border-white/15 bg-white/5 shadow-2xl">
               <img
                 src={settings.heroBannerImage}
                 alt={settings.companyName}
-                className="w-full h-64 sm:h-80 object-cover"
+                className="w-full h-52 min-[420px]:h-64 sm:h-80 lg:h-[340px] object-cover"
               />
-              <div className="p-4 bg-[#1F2C47]/95 flex items-center justify-between text-xs text-slate-200">
-                <span className="font-semibold">{settings.companyName}</span>
-                <span className="font-mono-tabular text-[#8CD3FF]">8 Product Categories</span>
+              <div className="p-3.5 sm:p-4 bg-[#1F2C47]/95 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+                <span className="font-semibold truncate">{settings.companyName}</span>
+                <span className="font-mono-tabular text-[#8CD3FF] shrink-0">8 Product Categories</span>
               </div>
             </div>
           </div>
@@ -251,10 +253,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 2. PRODUCT CATEGORIES SECTION (8 CATEGORIES) */}
-      <section className="py-14 bg-white dark:bg-[#0F172A]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section className="py-12 sm:py-14 bg-white dark:bg-[#0F172A]">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white">
                 {t.sections.categoriesTitle}
               </h2>
@@ -265,18 +267,18 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('products')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1178B9] hover:text-[#0D6096]"
+              className="inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#1178B9] hover:text-[#0D6096] self-start sm:self-auto"
             >
               View All 64 Listings
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden flex flex-col justify-between hover:border-[#1178B9] transition-all"
+                className="group min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden flex flex-col justify-between hover:border-[#1178B9] transition-all"
               >
                 <div>
                   <div className="aspect-[4/3] bg-white dark:bg-slate-900 overflow-hidden">
@@ -296,7 +298,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('products', { categoryId: cat.id })}
-                    className="w-full py-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold transition-colors"
+                    className="w-full min-h-[40px] py-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold transition-colors"
                   >
                     {t.actions.viewProducts}
                   </button>
@@ -308,10 +310,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 3. FEATURED PRODUCTS SECTION (8 ITEMS FROM TIRASE & KOMFORTER) */}
-      <section className="py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section className="py-12 sm:py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white">
                 {t.sections.featuredTitle}
               </h2>
@@ -322,20 +324,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('products', { categoryId: 'cat-7' })}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1178B9] hover:text-[#0D6096]"
+              className="inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#1178B9] hover:text-[#0D6096] self-start sm:self-auto"
             >
               Browse Bedding & Comfort
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {featuredProducts.map((product) => {
               const cat = categories.find((c) => c.id === product.categoryId);
               return (
                 <article
                   key={product.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
+                  className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
                 >
                   <div>
                     <button
@@ -355,7 +357,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <span className="text-[11px] font-semibold uppercase tracking-wide text-[#1178B9] truncate">
                           {cat?.amharicName || cat?.name}
                         </span>
-                        <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400 shrink-0">
                           {product.size}
                         </span>
                       </div>
@@ -369,13 +371,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   <div className="px-4 pb-4 space-y-2.5">
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
                       <span className="font-bold text-sm text-[#293858] dark:text-white font-mono-tabular">
                         {product.priceEtb !== null
                           ? `${product.priceEtb.toLocaleString('en-US')} birr`
                           : t.actions.contactForPrice}
                       </span>
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-200 font-medium">
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-200 font-medium shrink-0">
                         {product.stockStatus}
                       </span>
                     </div>
@@ -383,14 +385,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigate('product-details', { productId: product.id })}
-                        className="py-2 px-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-100 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 text-xs font-semibold"
+                        className="min-h-[40px] py-2 px-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-100 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 text-xs font-semibold"
                       >
                         {t.actions.viewDetails}
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate('order', { orderProduct: product })}
-                        className="py-2 px-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
+                        className="min-h-[40px] py-2 px-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
                       >
                         {t.actions.orderNow}
                       </button>
@@ -405,9 +407,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* 4. CENTERPIECE: MANUFACTURING & PRODUCT SHOWCASE */}
       {videos.length > 0 && (
-        <section className="py-16 bg-white dark:bg-[#0F172A]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <section className="py-12 sm:py-16 bg-white dark:bg-[#0F172A]">
+          <div className="max-w-6xl 2xl:max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1178B9]/10 text-[#1178B9] text-xs font-bold uppercase tracking-wider">
                 <PlayCircle className="w-4 h-4" />
                 {settings.brandName} Showcase
@@ -428,41 +430,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               }
             >
               {videos.map((vid) => (
-                <div
-                  key={vid.id}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden shadow-md"
-                >
-                  <div className="aspect-video bg-black">
-                    {vid.isEmbed ? (
-                      <iframe
-                        src={vid.videoUrl}
-                        title={vid.title}
-                        className="w-full h-full"
-                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <video
-                        controls
-                        preload="metadata"
-                        poster={vid.posterImage}
-                        className="w-full h-full object-contain bg-black"
-                      >
-                        <source src={vid.videoUrl} type="video/mp4" />
-                        Your browser does not support video playback.
-                      </video>
-                    )}
-                  </div>
-                  <div className="p-5 text-center space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#1178B9]">
-                      {vid.category}
-                    </span>
-                    <h3 className="font-bold text-lg text-[#293858] dark:text-white">{vid.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-                      {vid.caption}
-                    </p>
-                  </div>
-                </div>
+                <ShowcaseVideoCard key={vid.id} vid={vid} />
               ))}
             </div>
           </div>
@@ -627,23 +595,32 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* 9. MOBILE APP DOWNLOAD & PWA INSTALLATION SECTION */}
-      <section className="py-14 bg-[#293858] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#7CC4F2]">
-              Mobile & Desktop Access
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{t.sections.appTitle}</h2>
+      <section className="py-12 sm:py-14 bg-[#293858] text-white">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 min-w-0 space-y-4">
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/assets/aistudio/Seven_Sunday_app_icon_e967a609.png"
+                alt="Seven Sunday Ethiopia App Icon"
+                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1 shadow-lg object-contain shrink-0"
+              />
+              <div className="min-w-0">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#7CC4F2]">
+                  Mobile & Desktop Access
+                </span>
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">{t.sections.appTitle}</h2>
+              </div>
+            </div>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
               {settings.appDownload.statusMessage}
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
               <button
                 type="button"
                 onClick={handlePwaClick}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm transition-colors"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 shrink-0" />
                 {isInstalled
                   ? 'Installed on Device'
                   : canNativeInstall
@@ -656,7 +633,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   href={settings.appDownload.androidApkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white text-[#293858] font-semibold text-sm"
+                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[46px] rounded-lg bg-white text-[#293858] font-semibold text-sm"
                 >
                   <Smartphone className="w-4 h-4" /> Android APK
                 </a>
@@ -667,7 +644,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   href={settings.appDownload.playStoreUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-white/25 text-white font-semibold text-sm"
+                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[46px] rounded-lg border border-white/25 text-white font-semibold text-sm"
                 >
                   Google Play
                 </a>
@@ -678,7 +655,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   href={settings.appDownload.iosAppStoreUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-white/25 text-white font-semibold text-sm"
+                  className="inline-flex items-center justify-center gap-2 px-4 min-h-[46px] rounded-lg border border-white/25 text-white font-semibold text-sm"
                 >
                   iOS App Store
                 </a>
@@ -692,24 +669,24 @@ export const HomePage: React.FC<HomePageProps> = ({
             )}
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+          <div className="lg:col-span-5 min-w-0 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
             <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
               <Smartphone className="w-5 h-5 text-[#7CC4F2] shrink-0" />
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <p className="font-bold text-white">Android Devices</p>
                 <p className="text-slate-300">Install PWA from Chrome or connect Android APK in Admin Settings.</p>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
               <Smartphone className="w-5 h-5 text-[#7CC4F2] shrink-0" />
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <p className="font-bold text-white">iPhone / iPad</p>
                 <p className="text-slate-300">Open in Safari, tap Share, and select Add to Home Screen.</p>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
               <Monitor className="w-5 h-5 text-[#7CC4F2] shrink-0" />
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <p className="font-bold text-white">Desktop App</p>
                 <p className="text-slate-300">Installable desktop shortcut via Edge or Chrome address bar.</p>
               </div>
@@ -833,9 +810,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* 12. COMPANY LOCATION GOOGLE MAP SECTION */}
       {settings.mapEmbedUrl && settings.mapEmbedUrl.startsWith('https://www.google.com/maps/embed') && (
-        <section className="py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4">
+        <section className="py-12 sm:py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 min-w-0 space-y-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1178B9]/10 text-[#1178B9] text-xs font-bold uppercase tracking-wider">
                 <MapPin className="w-3.5 h-3.5" />
                 Visit {settings.brandName}
@@ -843,43 +820,43 @@ export const HomePage: React.FC<HomePageProps> = ({
               <h2 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white">
                 Company Location & Directions
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
                 {settings.addressText}
               </p>
 
               <div className="space-y-2.5 pt-2 text-sm text-[#293858] dark:text-slate-200">
                 <p className="flex items-center gap-2 font-mono-tabular">
-                  <Phone className="w-4 h-4 text-[#1178B9]" />
-                  <a href={`tel:${settings.phone}`} className="hover:text-[#1178B9]">
+                  <Phone className="w-4 h-4 text-[#1178B9] shrink-0" />
+                  <a href={`tel:${settings.phone.replace(/[^+0-9]/g, '')}`} className="hover:text-[#1178B9] break-all">
                     {settings.phone}
                   </a>
                 </p>
                 <p className="flex items-center gap-2 font-mono-tabular">
-                  <MessageCircle className="w-4 h-4 text-[#1178B9]" />
+                  <MessageCircle className="w-4 h-4 text-[#1178B9] shrink-0" />
                   <a
                     href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#1178B9]"
+                    className="hover:text-[#1178B9] break-all"
                   >
                     WhatsApp: {settings.whatsapp}
                   </a>
                 </p>
                 <p className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-[#1178B9]" />
-                  <a href={`mailto:${settings.email}`} className="hover:text-[#1178B9]">
+                  <Mail className="w-4 h-4 text-[#1178B9] shrink-0" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-[#1178B9] break-all">
                     {settings.email}
                   </a>
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
                 {settings.mapLat && settings.mapLng && (
                   <a
                     href={`https://www.google.com/maps?q=${encodeURIComponent(settings.mapLat)},${encodeURIComponent(settings.mapLng)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold transition-colors"
                   >
                     Open in Google Maps
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -888,19 +865,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('contact')}
-                  className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#293858] dark:text-white hover:bg-white dark:hover:bg-slate-800"
+                  className="px-4 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#293858] dark:text-white hover:bg-white dark:hover:bg-slate-800"
                 >
                   Send Inquiry or Repair Request
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 min-w-0">
               <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] shadow-md">
                 <iframe
                   src={settings.mapEmbedUrl}
                   title="Seven Sunday Ethiopia Location Map"
-                  className="w-full h-80 sm:h-96 border-0"
+                  className="w-full h-64 sm:h-80 lg:h-96 border-0"
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -910,6 +887,87 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
       )}
+    </div>
+  );
+};
+
+const ShowcaseVideoCard: React.FC<{ vid: VideoDisplayRecord }> = ({ vid }) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [continuousReplay, setContinuousReplay] = useState(true);
+
+  const handleReplayNow = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = 0;
+    void el.play().catch(() => {});
+  };
+
+  return (
+    <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden shadow-md">
+      <div className="aspect-video bg-black">
+        {vid.isEmbed ? (
+          <iframe
+            src={vid.videoUrl}
+            title={vid.title}
+            className="w-full h-full border-0"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            controls
+            loop={continuousReplay}
+            playsInline
+            preload="metadata"
+            poster={vid.posterImage || '/assets/aistudio/branding_of_seven_sunday_barannd_6d23adff.png'}
+            onEnded={() => {
+              if (continuousReplay && videoRef.current) {
+                videoRef.current.currentTime = 0;
+                void videoRef.current.play().catch(() => {});
+              }
+            }}
+            className="w-full h-full object-cover bg-black"
+          >
+            <source src={vid.videoUrl} type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+        )}
+      </div>
+      <div className="p-4 sm:p-5 text-center space-y-2.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1178B9]">
+          {vid.category}
+        </span>
+        <h3 className="font-bold text-base sm:text-lg text-[#293858] dark:text-white">{vid.title}</h3>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+          {vid.caption}
+        </p>
+        {!vid.isEmbed && (
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleReplayNow}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Replay Video
+            </button>
+            <button
+              type="button"
+              onClick={() => setContinuousReplay((prev) => !prev)}
+              aria-pressed={continuousReplay}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg border text-xs font-semibold transition-colors ${
+                continuousReplay
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-white dark:bg-[#0F172A] border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Repeat className="w-3.5 h-3.5" />
+              Continuous Replay: {continuousReplay ? 'On' : 'Off'}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

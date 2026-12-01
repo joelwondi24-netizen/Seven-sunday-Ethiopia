@@ -59,6 +59,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setSearchFocused(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
@@ -102,37 +113,46 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
       {/* Subtle Top Contact Bar */}
-      <div className="bg-[#293858] text-white text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <p className="font-medium tracking-wide truncate">
+      <div className="bg-[#293858] text-white text-[11px] sm:text-xs py-1.5 px-3 sm:px-4">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto flex items-center justify-between gap-2 min-w-0">
+          <p className="font-medium tracking-wide truncate min-w-0">
             {settings.companyName} — <span className="text-[#7CC4F2]">{settings.tagline}</span>
           </p>
-          <div className="hidden sm:flex items-center gap-4 text-slate-200 font-mono-tabular">
-            <span>Tel: {settings.phone}</span>
-            <span>WhatsApp: {settings.whatsapp}</span>
-            <span className="hidden md:inline">{settings.email}</span>
+          <div className="hidden sm:flex items-center gap-4 text-slate-200 font-mono-tabular shrink-0">
+            <a href={`tel:${settings.phone.replace(/[^+0-9]/g, '')}`} className="hover:text-white transition-colors">
+              Tel: {settings.phone}
+            </a>
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              WhatsApp: {settings.whatsapp}
+            </a>
+            <span className="hidden lg:inline">{settings.email}</span>
           </div>
         </div>
       </div>
 
       {/* Main Header Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         {/* Brand Mark */}
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="flex items-center gap-2.5 text-left shrink-0 focus:outline-none group"
+          className="flex items-center gap-2 text-left min-w-0 shrink focus-visible:outline-none group"
         >
           <img
             src={settings.logoUrl}
             alt={settings.brandName}
-            className="h-9 sm:h-10 w-auto max-w-[165px] rounded-lg object-contain bg-white border border-slate-200 px-2 py-1 shadow-xs"
+            className="h-8 min-[380px]:h-9 sm:h-10 w-auto max-w-[116px] min-[380px]:max-w-[148px] sm:max-w-[165px] rounded-lg object-contain bg-white border border-slate-200 px-1.5 sm:px-2 py-1 shadow-xs shrink-0"
           />
-          <div className="hidden 2xl:block leading-tight">
-            <span className="block font-bold text-sm text-[#293858] dark:text-white tracking-tight group-hover:text-[#1178B9] transition-colors">
+          <div className="hidden 2xl:block leading-tight shrink-0">
+            <span className="block font-bold text-sm text-[#293858] dark:text-white tracking-tight group-hover:text-[#1178B9] transition-colors whitespace-nowrap">
               {settings.brandName}
             </span>
-            <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
               {settings.tagline}
             </span>
           </div>
@@ -251,7 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Utility Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 shrink-0">
           {/* Language Switcher */}
           <div className="relative flex items-center">
             <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute left-2 pointer-events-none" />
@@ -259,7 +279,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Language Selector"
               value={lang}
               onChange={(e) => onChangeLanguage(e.target.value as ActiveLanguageCode)}
-              className="pl-7 pr-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[#293858] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1178B9]"
+              className="pl-6 min-[380px]:pl-7 pr-1.5 sm:pr-2 min-h-[38px] sm:min-h-[36px] max-w-[82px] min-[380px]:max-w-[116px] sm:max-w-none truncate text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[#293858] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1178B9]"
             >
               {languages.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -275,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onToggleDarkMode}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-200 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 transition-colors"
+            className="min-w-[38px] min-h-[38px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-200 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 transition-colors"
           >
             {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -284,12 +304,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenBasket}
-            aria-label="Open Order Basket"
-            className="relative p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-200 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 transition-colors"
+            aria-label={`Open Order Basket (${basketCount} items)`}
+            className="relative min-w-[38px] min-h-[38px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-200 hover:bg-[#F3F5F8] dark:hover:bg-slate-800 transition-colors"
           >
             <ShoppingBag className="w-4 h-4" />
             {basketCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1178B9] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1178B9] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                 {basketCount}
               </span>
             )}
@@ -300,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                 currentPage === 'admin'
                   ? 'bg-[#293858] text-white'
                   : 'bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-100 hover:bg-[#1178B9] hover:text-white'
@@ -314,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('auth')}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1178B9] hover:bg-[#0D6096] text-white transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-xs font-semibold bg-[#1178B9] hover:bg-[#0D6096] text-white transition-colors whitespace-nowrap"
           >
             <User className="w-3.5 h-3.5" />
             {user ? t.nav.account : t.nav.signIn}
@@ -325,7 +345,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle Menu"
-            className="xl:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-100"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            className="xl:hidden min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#293858] dark:text-slate-100"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -334,7 +356,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-4 py-4 space-y-3">
+        <div
+          id="mobile-nav-drawer"
+          className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-3 sm:px-4 py-4 space-y-3 max-h-[calc(100dvh-5.75rem)] overflow-y-auto shadow-lg"
+        >
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -342,11 +367,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.nav.searchPlaceholder}
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-100"
+              aria-label={t.nav.searchPlaceholder}
+              className="w-full pl-9 pr-3 min-h-[42px] text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-100"
             />
           </form>
 
-          <div className="grid grid-cols-2 gap-1.5">
+          <nav aria-label="Mobile navigation" className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
             {navLinks.map((item) => (
               <button
                 key={item.page}
@@ -355,7 +381,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onNavigate(item.page);
                 }}
-                className={`text-left px-3 py-2 rounded-lg text-sm font-semibold ${
+                className={`text-left px-3 min-h-[42px] rounded-lg text-sm font-semibold ${
                   currentPage === item.page
                     ? 'bg-[#1178B9] text-white'
                     : 'bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-100'
@@ -364,16 +390,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {item.label}
               </button>
             ))}
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onNavigate('auth');
               }}
-              className="flex-1 py-2 rounded-lg bg-[#1178B9] text-white text-sm font-semibold"
+              className="flex-1 min-w-[140px] min-h-[42px] px-3 rounded-lg bg-[#1178B9] text-white text-sm font-semibold"
             >
               {user ? `${t.nav.account} (${user.fullName})` : t.nav.signIn}
             </button>
@@ -384,11 +410,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onNavigate('admin');
                 }}
-                className="flex-1 py-2 rounded-lg bg-[#293858] text-white text-sm font-semibold"
+                className="flex-1 min-w-[120px] min-h-[42px] px-3 rounded-lg bg-[#293858] text-white text-sm font-semibold"
               >
                 {t.nav.admin}
               </button>
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-600 dark:text-slate-300 font-mono-tabular">
+            <a
+              href={`tel:${settings.phone.replace(/[^+0-9]/g, '')}`}
+              className="underline underline-offset-2 text-[#1178B9] dark:text-[#7CC4F2]"
+            >
+              Tel: {settings.phone}
+            </a>
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 text-[#1178B9] dark:text-[#7CC4F2]"
+            >
+              WhatsApp: {settings.whatsapp}
+            </a>
           </div>
         </div>
       )}

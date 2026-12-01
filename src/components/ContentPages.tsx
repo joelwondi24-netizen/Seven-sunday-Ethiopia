@@ -256,9 +256,9 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
   };
 
   return (
-    <section className="py-12 bg-[#F3F5F8] dark:bg-[#0F172A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-5 space-y-6">
+    <section className="py-10 sm:py-12 bg-[#F3F5F8] dark:bg-[#0F172A]">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <div className="lg:col-span-5 min-w-0 space-y-6">
           <div className="rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <h1 className="text-2xl font-bold text-[#293858] dark:text-white">Contact & Location</h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">{settings.supportStatement}</p>
@@ -273,7 +273,7 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-[#1178B9] shrink-0" />
-                <a href={`tel:${settings.phone}`} className="font-mono-tabular font-semibold">
+                <a href={`tel:${settings.phone.replace(/[^+0-9]/g, '')}`} className="font-mono-tabular font-semibold">
                   {settings.phone}
                 </a>
               </div>
@@ -312,7 +312,7 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
                   <iframe
                     src={settings.mapEmbedUrl}
                     title="Seven Sunday Ethiopia Company Location Map"
-                    className="w-full h-72 sm:h-80 border-0"
+                    className="w-full h-64 sm:h-80 border-0"
                     allowFullScreen
                     loading="lazy"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -323,7 +323,7 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
                     href={`https://www.google.com/maps?q=${encodeURIComponent(settings.mapLat)},${encodeURIComponent(settings.mapLng)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block px-4 py-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
+                    className="inline-flex items-center justify-center px-4 min-h-[40px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
                   >
                     Open in Google Maps
                   </a>
@@ -338,7 +338,7 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
                   href={`https://www.google.com/maps?q=${encodeURIComponent(settings.mapLat)},${encodeURIComponent(settings.mapLng)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block px-4 py-2 rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
+                  className="inline-flex items-center justify-center px-4 min-h-[40px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
                 >
                   Open Interactive Directions Map
                 </a>
@@ -352,7 +352,7 @@ export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }>
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-5">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-4 sm:p-8 space-y-5">
           <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-700 pb-4">
             <button
               type="button"
@@ -486,8 +486,9 @@ export const FaqPage: React.FC<{ faqs: FaqEntryRecord[] }> = ({ faqs }) => {
               >
                 <button
                   type="button"
+                  aria-expanded={expanded}
                   onClick={() => setOpenId(expanded ? null : faq.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#293858] dark:text-white"
+                  className="w-full px-4 sm:px-5 py-4 min-h-[48px] flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#293858] dark:text-white"
                 >
                   <span>{faq.question}</span>
                   <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -611,15 +612,26 @@ export const ChatbotWidget: React.FC<{ brandName: string }> = ({ brandName }) =>
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div
+      className={
+        open
+          ? 'fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-96 z-50'
+          : 'fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40'
+      }
+    >
       {open ? (
-        <div className="w-80 sm:w-96 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#16223B] shadow-2xl overflow-hidden flex flex-col max-h-[460px]">
+        <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#16223B] shadow-2xl overflow-hidden flex flex-col max-h-[min(76dvh,460px)]">
           <div className="px-4 py-3 bg-[#293858] text-white flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold">
               <MessageSquare className="w-4 h-4 text-[#7CC4F2]" />
               <span>Help Assistant</span>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close Chat">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close Chat"
+              className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -627,7 +639,7 @@ export const ChatbotWidget: React.FC<{ brandName: string }> = ({ brandName }) =>
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`p-2.5 rounded-xl max-w-[85%] leading-relaxed ${
+                className={`p-2.5 rounded-xl max-w-[85%] leading-relaxed break-words ${
                   m.role === 'user'
                     ? 'ml-auto bg-[#1178B9] text-white'
                     : 'bg-[#F3F5F8] dark:bg-[#0F172A] text-[#293858] dark:text-slate-100'
@@ -643,13 +655,14 @@ export const ChatbotWidget: React.FC<{ brandName: string }> = ({ brandName }) =>
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about carpets, mattresses, prices..."
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-xs"
+              aria-label="Help Assistant message input"
+              className="flex-1 min-w-0 px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-xs"
             />
             <button
               type="submit"
               disabled={busy}
               aria-label="Send chat message"
-              className="p-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -659,7 +672,7 @@ export const ChatbotWidget: React.FC<{ brandName: string }> = ({ brandName }) =>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-bold shadow-lg"
+          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-bold shadow-lg"
         >
           <MessageSquare className="w-4 h-4" />
           Help Chat
@@ -704,25 +717,25 @@ export const CookieConsentBar: React.FC<{ onViewPolicy: () => void }> = ({ onVie
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#16223B] shadow-xl p-4 space-y-3 text-xs">
+    <div className="fixed bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-5 sm:max-w-md z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#16223B] shadow-xl p-3.5 sm:p-4 space-y-3 text-xs">
       <p className="text-[#293858] dark:text-slate-200 leading-relaxed">
         Seven Sunday Ethiopia uses essential cookies for session security and saved basket preferences.
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => {
             localStorage.setItem('ss_cookie_consent', 'accepted');
             setVisible(false);
           }}
-          className="px-3.5 py-1.5 rounded-lg bg-[#1178B9] text-white font-semibold"
+          className="px-3.5 min-h-[38px] rounded-lg bg-[#1178B9] text-white font-semibold"
         >
           Accept Essential Cookies
         </button>
         <button
           type="button"
           onClick={onViewPolicy}
-          className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[#293858] dark:text-slate-200"
+          className="px-3 min-h-[38px] rounded-lg border border-slate-300 dark:border-slate-700 text-[#293858] dark:text-slate-200"
         >
           Cookie Policy
         </button>
@@ -852,14 +865,14 @@ export const AuthAccountPage: React.FC<{
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold shrink-0"
               >
                 <LogOut className="w-4 h-4" /> Sign Out
               </button>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4">
             <h2 className="font-bold text-lg text-[#293858] dark:text-white">Your Order History</h2>
             {myOrders.length === 0 ? (
               <p className="text-sm text-slate-500">You have not submitted any orders under this account yet.</p>
@@ -870,19 +883,19 @@ export const AuthAccountPage: React.FC<{
                     key={ord.id}
                     className="p-4 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-wrap items-center justify-between gap-3 text-sm"
                   >
-                    <div>
-                      <p className="font-bold font-mono-tabular text-[#293858] dark:text-white">
+                    <div className="min-w-0">
+                      <p className="font-bold font-mono-tabular text-[#293858] dark:text-white break-words">
                         {ord.orderReference}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 break-words">
                         {ord.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-left sm:text-right shrink-0">
                       <span className="inline-block px-2.5 py-0.5 rounded bg-[#1178B9]/15 text-[#1178B9] text-xs font-bold">
                         {ord.status}
                       </span>
-                      <p className="text-xs font-mono-tabular mt-1">
+                      <p className="text-xs font-mono-tabular tabular-nums mt-1">
                         {ord.subtotalEtb !== null ? `${ord.subtotalEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
                       </p>
                     </div>
@@ -897,28 +910,28 @@ export const AuthAccountPage: React.FC<{
   }
 
   return (
-    <section className="py-12 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[70vh]">
-      <div className="max-w-md mx-auto px-4">
-        <div className="rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-sm">
+    <section className="py-8 sm:py-12 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[70vh]">
+      <div className="max-w-md mx-auto px-3 sm:px-4">
+        <div className="rounded-2xl bg-white dark:bg-[#16223B] border border-slate-200 dark:border-slate-800 p-5 sm:p-8 space-y-6 shadow-sm">
           <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] text-xs font-semibold">
             <button
               type="button"
               onClick={() => setTab('login')}
-              className={`py-2 rounded-lg ${tab === 'login' ? 'bg-[#1178B9] text-white' : ''}`}
+              className={`py-2 min-h-[40px] rounded-lg ${tab === 'login' ? 'bg-[#1178B9] text-white' : ''}`}
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => setTab('register')}
-              className={`py-2 rounded-lg ${tab === 'register' ? 'bg-[#1178B9] text-white' : ''}`}
+              className={`py-2 min-h-[40px] rounded-lg ${tab === 'register' ? 'bg-[#1178B9] text-white' : ''}`}
             >
               Register
             </button>
             <button
               type="button"
               onClick={() => setTab('forgot')}
-              className={`py-2 rounded-lg ${tab === 'forgot' ? 'bg-[#1178B9] text-white' : ''}`}
+              className={`py-2 min-h-[40px] rounded-lg ${tab === 'forgot' ? 'bg-[#1178B9] text-white' : ''}`}
             >
               Reset
             </button>
@@ -958,7 +971,7 @@ export const AuthAccountPage: React.FC<{
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
+                className="w-full py-3 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
               >
                 Sign In
               </button>
@@ -976,7 +989,7 @@ export const AuthAccountPage: React.FC<{
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full Name"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               <input
                 type="email"
@@ -984,15 +997,15 @@ export const AuthAccountPage: React.FC<{
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email Address"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               <input
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone (+251 ...)"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                placeholder="Phone (e.g. +251-933-77-77-71)"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               <input
                 type="password"
@@ -1001,7 +1014,7 @@ export const AuthAccountPage: React.FC<{
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password (min 8 characters)"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               <input
                 type="password"
@@ -1009,7 +1022,7 @@ export const AuthAccountPage: React.FC<{
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm Password"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <input
@@ -1023,7 +1036,7 @@ export const AuthAccountPage: React.FC<{
               </label>
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
+                className="w-full py-3 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
               >
                 Create Account
               </button>
@@ -1039,7 +1052,7 @@ export const AuthAccountPage: React.FC<{
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Registered Email"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
               />
               {resetStep === 'verify' && (
                 <>
@@ -1049,7 +1062,7 @@ export const AuthAccountPage: React.FC<{
                     value={resetToken}
                     onChange={(e) => setResetToken(e.target.value)}
                     placeholder="6-digit Reset Code"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm font-mono-tabular"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm font-mono-tabular"
                   />
                   <input
                     type="password"
@@ -1058,13 +1071,13 @@ export const AuthAccountPage: React.FC<{
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="New Password (8+ chars)"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-sm"
                   />
                 </>
               )}
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
+                className="w-full py-3 min-h-[46px] rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
               >
                 {resetStep === 'request' ? 'Send Reset Code' : 'Update Password'}
               </button>

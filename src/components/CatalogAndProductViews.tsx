@@ -61,10 +61,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   const activeCategoryObj = categories.find((c) => c.id === selectedCat);
 
   return (
-    <section className="py-10 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[75vh]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+    <section className="py-8 sm:py-10 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[75vh]">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white">
               {activeCategoryObj ? activeCategoryObj.name : 'Complete Product Catalog'}
             </h1>
@@ -75,15 +75,16 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 sm:flex-initial sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by Amharic, English, SKU, size..."
-                className="pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm text-[#293858] dark:text-white"
+                aria-label="Filter catalog products"
+                className="w-full pl-9 pr-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm text-[#293858] dark:text-white"
               />
             </div>
 
@@ -91,7 +92,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               value={priceFilter}
               onChange={(e) => setPriceFilter(e.target.value as 'all' | 'priced' | 'contact')}
               aria-label="Filter by pricing type"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm text-[#293858] dark:text-white"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm text-[#293858] dark:text-white"
             >
               <option value="all">All Pricing</option>
               <option value="priced">Fixed ETB Price</option>
@@ -100,15 +101,15 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
           </div>
         </div>
 
-        {/* Category Filter Tabs */}
-        <div className="flex flex-wrap gap-2">
+        {/* Category Filter Tabs (swipeable strip on narrow mobile, wrapped bar on sm+) */}
+        <div className="flex gap-2 overflow-x-auto pb-1.5 sm:pb-0 sm:flex-wrap sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             type="button"
             onClick={() => {
               setSelectedCat('all');
               onSelectCategory('all');
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               selectedCat === 'all'
                 ? 'bg-[#293858] text-white'
                 : 'bg-white dark:bg-[#16223B] text-[#293858] dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#1178B9]'
@@ -128,7 +129,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   setSelectedCat(cat.id);
                   onSelectCategory(cat.id);
                 }}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-3.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#1178B9] text-white'
                     : 'bg-white dark:bg-[#16223B] text-[#293858] dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#1178B9]'
@@ -142,7 +143,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
 
         {/* Product Grid */}
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-12 text-center space-y-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-8 sm:p-12 text-center space-y-3">
             <p className="text-base font-semibold text-[#293858] dark:text-white">
               No products matched your current filter.
             </p>
@@ -153,19 +154,19 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                 setSearch('');
                 setPriceFilter('all');
               }}
-              className="px-4 py-2 rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
+              className="px-4 min-h-[42px] rounded-lg bg-[#1178B9] text-white text-xs font-semibold"
             >
               Reset Catalog Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {filtered.map((product) => {
               const cat = categories.find((c) => c.id === product.categoryId);
               return (
                 <article
                   key={product.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
+                  className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
                 >
                   <div>
                     <button
@@ -217,22 +218,23 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigate('product-details', { productId: product.id })}
-                        className="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#293858] dark:text-slate-100 hover:bg-[#F3F5F8] dark:hover:bg-slate-800"
+                        className="flex-1 min-h-[40px] py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#293858] dark:text-slate-100 hover:bg-[#F3F5F8] dark:hover:bg-slate-800"
                       >
                         {t.actions.viewDetails}
                       </button>
                       <button
                         type="button"
                         onClick={() => onAddToBasket(product, product.size, 1)}
+                        aria-label={`Add ${product.name} to basket`}
                         title={t.actions.addToCart}
-                        className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#1178B9] hover:bg-[#1178B9]/10"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#1178B9] hover:bg-[#1178B9]/10"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate('order', { orderProduct: product })}
-                        className="flex-1 py-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
+                        className="flex-1 min-h-[40px] py-2 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
                       >
                         {t.actions.orderNow}
                       </button>
@@ -329,23 +331,23 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   }
 
   return (
-    <section className="py-10 bg-white dark:bg-[#0F172A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+    <section className="py-8 sm:py-10 bg-white dark:bg-[#0F172A]">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 space-y-12">
         <button
           type="button"
           onClick={() => onNavigate('products', { categoryId: product.categoryId })}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1178B9] hover:text-[#0D6096]"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-[#1178B9] hover:text-[#0D6096]"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to {category?.name || 'Catalog'}
         </button>
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-slate-900">
+          <div className="lg:col-span-6 min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-slate-900">
             <img src={product.image} alt={product.name} className="w-full max-h-[480px] object-cover" />
           </div>
 
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 min-w-0 space-y-5 lg:sticky lg:top-24">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded bg-[#1178B9]/10 text-[#1178B9] font-semibold">
@@ -382,7 +384,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   type="text"
                   value={size}
                   onChange={(e) => setSize(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm font-mono-tabular"
+                  className="w-full px-3.5 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm font-mono-tabular"
                 />
               </div>
               <div>
@@ -395,16 +397,16 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   max={500}
                   value={qty}
                   onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm font-mono-tabular"
+                  className="w-full px-3.5 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16223B] text-sm font-mono-tabular"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('order', { orderProduct: { ...product, size } })}
-                className="flex-1 min-w-[160px] py-3 px-5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm transition-colors"
+                className="flex-1 min-h-[46px] px-5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white font-semibold text-sm transition-colors"
               >
                 {t.actions.orderNow}
               </button>
@@ -415,7 +417,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   setAddedFeedback(true);
                   setTimeout(() => setAddedFeedback(false), 2000);
                 }}
-                className="flex-1 min-w-[160px] py-3 px-5 rounded-lg border border-[#293858] dark:border-slate-600 text-[#293858] dark:text-white hover:bg-[#F3F5F8] dark:hover:bg-slate-800 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-h-[46px] px-5 rounded-lg border border-[#293858] dark:border-slate-600 text-[#293858] dark:text-white hover:bg-[#F3F5F8] dark:hover:bg-slate-800 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
               >
                 {addedFeedback ? <Check className="w-4 h-4 text-emerald-500" /> : <ShoppingBag className="w-4 h-4" />}
                 {addedFeedback ? 'Added to Basket' : t.actions.addToCart}
@@ -428,13 +430,13 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
         {relatedProducts.length > 0 && (
           <div className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-5">
             <h2 className="text-xl font-bold text-[#293858] dark:text-white">Related Products in {category?.name}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {relatedProducts.map((rel) => (
                 <button
                   key={rel.id}
                   type="button"
                   onClick={() => onNavigate('product-details', { productId: rel.id })}
-                  className="text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden hover:border-[#1178B9] transition-colors"
+                  className="text-left min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden hover:border-[#1178B9] transition-colors"
                 >
                   <img src={rel.image} alt={rel.name} className="w-full h-36 object-cover" />
                   <div className="p-3.5 space-y-1">
@@ -470,6 +472,15 @@ export const QuoteBagDrawer: React.FC<QuoteBagDrawerProps> = ({
   onRemoveItem,
   onProceedToOrder,
 }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const hasContactItems = items.some((i) => i.product.priceEtb === null);
@@ -479,8 +490,13 @@ export const QuoteBagDrawer: React.FC<QuoteBagDrawerProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white dark:bg-[#0F172A] h-full flex flex-col justify-between shadow-2xl border-l border-slate-200 dark:border-slate-800">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Order Basket Drawer"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+    >
+      <div className="w-full max-w-md bg-white dark:bg-[#0F172A] h-full max-h-[100dvh] flex flex-col justify-between shadow-2xl border-l border-slate-200 dark:border-slate-800">
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#1178B9]" />

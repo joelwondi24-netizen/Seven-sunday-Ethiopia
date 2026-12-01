@@ -163,12 +163,12 @@ export const OrderPage: React.FC<OrderPageProps> = ({
   }, 0);
 
   return (
-    <section className="py-10 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[75vh]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <section className="py-8 sm:py-10 bg-[#F3F5F8] dark:bg-[#0F172A] min-h-[75vh]">
+      <div className="max-w-6xl 2xl:max-w-7xl mx-auto px-4 sm:px-6 space-y-8 sm:space-y-10">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white flex items-center gap-2.5">
-            <ClipboardList className="w-7 h-7 text-[#1178B9]" />
-            Submit an Official Order
+            <ClipboardList className="w-6 h-6 sm:w-7 sm:h-7 text-[#1178B9] shrink-0" />
+            <span>Submit an Official Order</span>
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             Order directly from {settings.companyName}. Every order generates a trackable Order Reference.
@@ -176,14 +176,14 @@ export const OrderPage: React.FC<OrderPageProps> = ({
         </div>
 
         {confirmedOrder ? (
-          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#16223B] p-6 sm:p-8 space-y-6 shadow-sm">
+          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#16223B] p-4 sm:p-8 space-y-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 shrink-0">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[#293858] dark:text-white">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#293858] dark:text-white break-words">
                     Order Recorded: <span className="font-mono-tabular text-[#1178B9]">{confirmedOrder.orderReference}</span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -195,26 +195,44 @@ export const OrderPage: React.FC<OrderPageProps> = ({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold text-[#293858] dark:text-white"
+                className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold text-[#293858] dark:text-white"
               >
                 <Printer className="w-4 h-4" /> Print Summary
               </button>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4 text-sm">
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <p className="text-xs font-bold uppercase text-slate-400">Customer</p>
                 <p className="font-semibold text-[#293858] dark:text-white">{confirmedOrder.customerName}</p>
-                <p className="text-slate-600 dark:text-slate-300">{confirmedOrder.email} &middot; {confirmedOrder.phone}</p>
+                <p className="text-slate-600 dark:text-slate-300 break-words">
+                  {confirmedOrder.email} &middot; {confirmedOrder.phone}
+                </p>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <p className="text-xs font-bold uppercase text-slate-400">Delivery</p>
-                <p className="font-semibold text-[#293858] dark:text-white">{confirmedOrder.deliveryAddress}</p>
+                <p className="font-semibold text-[#293858] dark:text-white break-words">{confirmedOrder.deliveryAddress}</p>
                 <p className="text-slate-600 dark:text-slate-300">{confirmedOrder.deliveryPreference}</p>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Confirmation Item Cards */}
+            <div className="sm:hidden space-y-2.5">
+              {confirmedOrder.items.map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] text-xs space-y-1">
+                  <p className="font-bold text-[#293858] dark:text-white">{item.name}</p>
+                  <div className="flex flex-wrap justify-between gap-2 text-slate-600 dark:text-slate-300 font-mono-tabular">
+                    <span>Size: {item.size} &middot; Qty: {item.quantity}</span>
+                    <span className="font-bold text-[#1178B9]">
+                      {item.lineTotalEtb !== null ? `${item.lineTotalEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-xs uppercase text-slate-500">
@@ -266,17 +284,17 @@ export const OrderPage: React.FC<OrderPageProps> = ({
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="grid lg:grid-cols-12 gap-8 items-start"
+            className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start"
           >
             {/* Left: Customer & Items */}
-            <div className="lg:col-span-8 space-y-6">
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-6 space-y-4">
-                <div className="flex items-center justify-between">
+            <div className="lg:col-span-8 min-w-0 space-y-6">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-bold text-lg text-[#293858] dark:text-white">1. Selected Products</h2>
                   <button
                     type="button"
                     onClick={addLine}
-                    className="px-3 py-1.5 rounded-lg bg-[#F3F5F8] dark:bg-slate-800 hover:bg-[#1178B9] hover:text-white text-xs font-semibold text-[#293858] dark:text-white transition-colors"
+                    className="px-3 min-h-[38px] rounded-lg bg-[#F3F5F8] dark:bg-slate-800 hover:bg-[#1178B9] hover:text-white text-xs font-semibold text-[#293858] dark:text-white transition-colors"
                   >
                     + Add Another Product
                   </button>
@@ -288,7 +306,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
                     return (
                       <div
                         key={idx}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-[#0F172A] grid sm:grid-cols-12 gap-3 items-end"
+                        className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F3F5F8] dark:bg-[#0F172A] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
                       >
                         <div className="sm:col-span-6">
                           <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
@@ -441,7 +459,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
             </div>
 
             {/* Right: Summary & Submit */}
-            <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-6 space-y-5 sticky top-24">
+            <div className="lg:col-span-4 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-5 sm:p-6 space-y-5 static lg:sticky lg:top-24">
               <h2 className="font-bold text-lg text-[#293858] dark:text-white">Order Summary</h2>
               <div className="space-y-2 text-sm border-b border-slate-200 dark:border-slate-700 pb-4">
                 <div className="flex justify-between">
@@ -476,7 +494,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
               <button
                 type="submit"
                 disabled={submitting || lines.length === 0}
-                className="w-full py-3.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
+                className="w-full min-h-[46px] py-3.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
               >
                 {submitting ? 'Submitting Order...' : 'Submit Official Order'}
               </button>
@@ -489,12 +507,12 @@ export const OrderPage: React.FC<OrderPageProps> = ({
         )}
 
         {/* Order Status Lookup */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-6 space-y-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16223B] p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
             <PackageSearch className="w-5 h-5 text-[#1178B9]" />
             <h2 className="font-bold text-lg text-[#293858] dark:text-white">Track Order by Reference</h2>
           </div>
-          <form onSubmit={handleLookup} className="grid sm:grid-cols-3 gap-3">
+          <form onSubmit={handleLookup} className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="text"
               required
