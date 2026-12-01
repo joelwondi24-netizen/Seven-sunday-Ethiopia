@@ -128,6 +128,34 @@ async function startServer(): Promise<void> {
   app.use(express.json({ limit: '2mb' }));
   app.use('/uploads', express.static(UPLOAD_IMAGE_DIR));
 
+  // Prevent search engines from indexing private dashboards, APIs, and account portals
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const p = req.path.toLowerCase();
+    const pageParam = typeof req.query.page === 'string' ? req.query.page.toLowerCase() : '';
+    if (
+      p.startsWith('/api/') ||
+      p.startsWith('/admin') ||
+      p.startsWith('/employee') ||
+      p.startsWith('/customer/dashboard') ||
+      pageParam === 'admin' ||
+      pageParam === 'auth'
+    ) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    next();
+  });
+
+  // Explicitly serve crawler files in both dev and production
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    res.type('text/plain; charset=utf-8');
+    res.sendFile(path.resolve(process.cwd(), 'public', 'robots.txt'));
+  });
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    res.type('application/xml; charset=utf-8');
+    res.sendFile(path.resolve(process.cwd(), 'public', 'sitemap.xml'));
+  });
+
   const attachUser = (req: Request & { currentUser?: AuthSessionUser | null }, _res: Response, next: NextFunction) => {
     const cookies = parseCookies(req.headers.cookie);
     req.currentUser = verifyToken(cookies[SESSION_COOKIE_NAME], sessionSecret);

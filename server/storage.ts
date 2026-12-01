@@ -1034,10 +1034,10 @@ function createInitialDb(): DatabaseSchema {
           '[DRAFT — REQUIRES COMPANY REVIEW BEFORE PUBLICATION]\n\nEssential cookies are used to maintain authenticated sessions, language preference, theme selection, and basket state.',
       },
       seo: {
-        siteTitle: 'Seven Sunday Ethiopia — The Home of Quality Product',
+        siteTitle: '7Sunday Meet | Seven Sunday Ethiopia Official Website',
         metaDescription:
-          'Seven Sunday Manufacturing & Trading PLC — Carpets, prayer mats, aluminum sheets, mattresses, soundproof panels, and studio materials.',
-        canonicalBase: '',
+          'Welcome to Seven Sunday Ethiopia. Discover our manufacturing and trading business, products, customer services, online ordering and 7Sunday Meet communication platform.',
+        canonicalBase: 'https://sevensundayethiopia.onrender.com',
       },
       emailTemplates: {
         orderConfirmationNote: 'Thank you for ordering with Seven Sunday Ethiopia. Keep your Order Reference for tracking.',
@@ -1091,6 +1091,23 @@ export function loadDb(): DatabaseSchema {
       mergedSettings.whatsapp = '+251-933-77-77-71';
       migrated = true;
     }
+    const mergedSeo = { ...seed.settings.seo, ...(parsed.settings?.seo ?? {}) };
+    if (mergedSeo.siteTitle === 'Seven Sunday Ethiopia — The Home of Quality Product') {
+      mergedSeo.siteTitle = seed.settings.seo.siteTitle;
+      migrated = true;
+    }
+    if (
+      mergedSeo.metaDescription ===
+      'Seven Sunday Manufacturing & Trading PLC — Carpets, prayer mats, aluminum sheets, mattresses, soundproof panels, and studio materials.'
+    ) {
+      mergedSeo.metaDescription = seed.settings.seo.metaDescription;
+      migrated = true;
+    }
+    if (!mergedSeo.canonicalBase) {
+      mergedSeo.canonicalBase = seed.settings.seo.canonicalBase;
+      migrated = true;
+    }
+    mergedSettings.seo = mergedSeo;
 
     const rawCategories = parsed.categories?.length ? parsed.categories : seed.categories;
     const rawProducts = parsed.products?.length ? parsed.products : seed.products;

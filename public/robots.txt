@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Sitemap: /sitemap.xml
+Disallow: /admin/
+Disallow: /employee/
+Disallow: /customer/dashboard/
+Disallow: /api/
+
+Sitemap: https://sevensundayethiopia.onrender.com/sitemap.xml

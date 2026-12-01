@@ -72,9 +72,10 @@ const FALLBACK_SETTINGS: CompanySettingsRecord = {
     cookies: 'Draft Cookie Policy.',
   },
   seo: {
-    siteTitle: 'Seven Sunday Ethiopia — The Home of Quality Product',
-    metaDescription: 'Official Seven Sunday Manufacturing & Trading PLC e-commerce and corporate catalog.',
-    canonicalBase: '',
+    siteTitle: '7Sunday Meet | Seven Sunday Ethiopia Official Website',
+    metaDescription:
+      'Welcome to Seven Sunday Ethiopia. Discover our manufacturing and trading business, products, customer services, online ordering and 7Sunday Meet communication platform.',
+    canonicalBase: 'https://sevensundayethiopia.onrender.com',
   },
   emailTemplates: {
     orderConfirmationNote: 'Thank you for your order with Seven Sunday Ethiopia.',
@@ -88,6 +89,9 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem('ss_theme') === 'dark');
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => {
+    const pathname = window.location.pathname.toLowerCase();
+    if (pathname.startsWith('/admin')) return 'admin';
+    if (pathname.startsWith('/customer/dashboard') || pathname.startsWith('/employee')) return 'auth';
     const p = new URLSearchParams(window.location.search).get('page') as PageRoute | null;
     return p || 'home';
   });
@@ -159,12 +163,79 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      const pathname = window.location.pathname.toLowerCase();
+      if (pathname.startsWith('/admin')) {
+        setCurrentPage('admin');
+        return;
+      }
+      if (pathname.startsWith('/customer/dashboard') || pathname.startsWith('/employee')) {
+        setCurrentPage('auth');
+        return;
+      }
       const p = (new URLSearchParams(window.location.search).get('page') as PageRoute | null) || 'home';
       setCurrentPage(p);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  const activeProduct = products.find((p) => p.id === selectedProductId) || null;
+  const activeBlogPost = blogPosts.find((b) => b.slug === selectedBlogSlug) || null;
+
+  useEffect(() => {
+    const pathname = window.location.pathname.toLowerCase();
+    const isPrivatePage =
+      currentPage === 'admin' ||
+      currentPage === 'auth' ||
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/employee') ||
+      pathname.startsWith('/customer/dashboard');
+
+    const base = (settings.seo?.canonicalBase || 'https://sevensundayethiopia.onrender.com').replace(/\/+$/, '');
+    const pageTitleMap: Record<PageRoute, string> = {
+      home: settings.seo?.siteTitle || '7Sunday Meet | Seven Sunday Ethiopia Official Website',
+      products: 'Products Catalog | Seven Sunday Ethiopia',
+      'product-details': `${activeProduct?.name || 'Product Details'} | Seven Sunday Ethiopia`,
+      order: 'Online Ordering | Seven Sunday Ethiopia',
+      blog: 'Latest Insights & Stories | Seven Sunday Ethiopia',
+      'blog-details': `${activeBlogPost?.seoTitle || activeBlogPost?.title || 'Article'} | Seven Sunday Ethiopia`,
+      about: 'About Us | Seven Sunday Manufacturing & Trading PLC',
+      contact: 'Contact & Service Support | Seven Sunday Ethiopia',
+      faq: 'Frequently Asked Questions | Seven Sunday Ethiopia',
+      'help-center': 'Help Center | Seven Sunday Ethiopia',
+      terms: 'Terms & Conditions | Seven Sunday Ethiopia',
+      privacy: 'Privacy Policy | Seven Sunday Ethiopia',
+      cookies: 'Cookie Policy | Seven Sunday Ethiopia',
+      auth: 'Account Portal | Seven Sunday Ethiopia',
+      admin: 'Administration Console | Seven Sunday Ethiopia',
+    };
+
+    document.title = pageTitleMap[currentPage] || '7Sunday Meet | Seven Sunday Ethiopia Official Website';
+
+    const robotsMeta = document.querySelector('meta[name="robots"]') || (() => {
+      const m = document.createElement('meta');
+      m.setAttribute('name', 'robots');
+      document.head.appendChild(m);
+      return m;
+    })();
+    robotsMeta.setAttribute('content', isPrivatePage ? 'noindex, nofollow, noarchive' : 'index, follow');
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) {
+      descMeta.setAttribute(
+        'content',
+        isPrivatePage
+          ? 'Private account and administration portal for Seven Sunday Manufacturing & Trading PLC.'
+          : settings.seo?.metaDescription ||
+              'Welcome to Seven Sunday Ethiopia. Discover our manufacturing and trading business, products, customer services, online ordering and 7Sunday Meet communication platform.'
+      );
+    }
+
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink && !isPrivatePage) {
+      canonicalLink.setAttribute('href', currentPage === 'home' ? `${base}/` : `${base}/?page=${currentPage}`);
+    }
+  }, [currentPage, activeProduct, activeBlogPost, settings.seo]);
 
   const navigate = useCallback(
     (
@@ -207,12 +278,10 @@ export default function App() {
     });
   };
 
-  const activeProduct = products.find((p) => p.id === selectedProductId) || null;
   const activeProductCat = activeProduct ? categories.find((c) => c.id === activeProduct.categoryId) || null : null;
   const relatedProducts = activeProduct
     ? products.filter((p) => p.categoryId === activeProduct.categoryId && p.id !== activeProduct.id).slice(0, 4)
     : [];
-  const activeBlogPost = blogPosts.find((b) => b.slug === selectedBlogSlug) || null;
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0F172A] text-[#293858] dark:text-slate-100">
