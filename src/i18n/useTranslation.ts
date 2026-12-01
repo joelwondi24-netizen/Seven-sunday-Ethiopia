@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ActiveLanguageCode = 'en' | 'am' | 'sw' | 'zh';
+export type ActiveLanguageCode = 'en' | 'am' | 'om' | 'so' | 'sw' | 'zh';
 
 export interface LanguageLocaleOption {
   code: string;
@@ -13,6 +13,8 @@ export interface LanguageLocaleOption {
 export const SUPPORTED_LANGUAGES: LanguageLocaleOption[] = [
   { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr', activeBundle: true },
   { code: 'am', nativeName: 'አማርኛ', englishName: 'Amharic', dir: 'ltr', activeBundle: true },
+  { code: 'om', nativeName: 'Afaan Oromoo', englishName: 'Oromo', dir: 'ltr', activeBundle: true },
+  { code: 'so', nativeName: 'Af-Soomaali', englishName: 'Somali', dir: 'ltr', activeBundle: true },
   { code: 'sw', nativeName: 'Kiswahili (Kenya)', englishName: 'Swahili', dir: 'ltr', activeBundle: true },
   { code: 'zh', nativeName: '中文 (简体)', englishName: 'Chinese (Simplified)', dir: 'ltr', activeBundle: true },
 ];
@@ -21,9 +23,7 @@ export const SUPPORTED_LANGUAGES: LanguageLocaleOption[] = [
 export const EXTENSIBLE_LOCALE_REGISTRY: LanguageLocaleOption[] = [
   ...SUPPORTED_LANGUAGES,
   { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl', activeBundle: false },
-  { code: 'om', nativeName: 'Afaan Oromoo', englishName: 'Oromo', dir: 'ltr', activeBundle: false },
   { code: 'ti', nativeName: 'ትግርኛ', englishName: 'Tigrinya', dir: 'ltr', activeBundle: false },
-  { code: 'so', nativeName: 'Soomaali', englishName: 'Somali', dir: 'ltr', activeBundle: false },
   { code: 'fr', nativeName: 'Français', englishName: 'French', dir: 'ltr', activeBundle: false },
 ];
 
@@ -133,7 +133,9 @@ const BUNDLE_CACHE: Partial<Record<ActiveLanguageCode, TranslationDictionary>> =
 export function useTranslation() {
   const [lang, setLangState] = useState<ActiveLanguageCode>(() => {
     const saved = localStorage.getItem('ss_lang');
-    if (saved === 'en' || saved === 'am' || saved === 'sw' || saved === 'zh') return saved;
+    if (saved === 'en' || saved === 'am' || saved === 'om' || saved === 'so' || saved === 'sw' || saved === 'zh') {
+      return saved;
+    }
     return 'en';
   });
   const [t, setT] = useState<TranslationDictionary>(() => BUNDLE_CACHE[lang] || DEFAULT_EN);

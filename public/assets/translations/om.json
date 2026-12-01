@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "Fuula Duraa",
+    "products": "Oomishaalee",
+    "order": "Ajaja",
+    "blog": "Biloogii",
+    "about": "Waa'ee Keenya",
+    "contact": "Nu Quunnamaa",
+    "faq": "Gaaffilee",
+    "helpCenter": "Giddugala Gargaarsaa",
+    "admin": "Bulchiinsa",
+    "signIn": "Seeni",
+    "account": "Herrega",
+    "searchPlaceholder": "Oomisha, gosa ykn barruu barbaadi..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product — Mana Oomisha Qulqullinaa",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "Seven Sunday Manufacturing & Trading PLC Itoophiyaa keessatti fiiraashawwan, afata salaataa, sheetii alumiiniyamii, firaashii, ittisa sagalee fi meeshaalee istuudiyoo qulqullina qaban oomishuu fi raabsuudhaan tajaajila.",
+    "exploreProducts": "Oomishaalee Ilaali",
+    "orderNow": "Amma Ajaji",
+    "learnAboutUs": "Waa'ee Keenya Baradhu"
+  },
+  "sections": {
+    "categoriesTitle": "Gosoota Oomishaa",
+    "categoriesSubtitle": "Walitti qabama oomishaa fi daldalaa Seven Sunday Ethiopia saddeettan ilaali.",
+    "featuredTitle": "Oomishaalee Filatamoo",
+    "featuredSubtitle": "ትራስ — Tirase fi ኮንፈርት ብርድልብስ — Konferete berede lebese",
+    "benefitsTitle": "Maaliif Seven Sunday Wajjin Hojjettu",
+    "blogTitle": "Odeeffannoo fi Qorannoo Hojii",
+    "blogSubtitle": "Read all case studies about our product — Qorannoowwan waa'ee oomisha keenyaa dubbisi",
+    "videosTitle": "Agarsiisa Warshaa fi Oomishaa",
+    "appTitle": "Click here to download our app — App keenya buufachuuf as tuqi",
+    "staffTitle": "Hoggansaa fi Garee",
+    "newsletterTitle": "Oduu Oomisha Haaraa Argadhu"
+  },
+  "actions": {
+    "viewProducts": "Oomishaalee Ilaali",
+    "viewDetails": "Bal'ina Ilaali",
+    "orderNow": "Amma Ajaji",
+    "addToCart": "Kuusaa Ajajaatti Dabali",
+    "readMore": "Dabalataan Dubbisi",
+    "exploreMore": "Dabalataan Ilaali",
+    "subscribe": "Galmaa'i",
+    "submitOrder": "Ajaja Ergi",
+    "contactForPrice": "Gatii Beekuuf Nu Quunnamaa"
+  }
+}

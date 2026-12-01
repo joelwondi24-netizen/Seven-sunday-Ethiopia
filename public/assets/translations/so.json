@@ -1,0 +1,48 @@
+{
+  "nav": {
+    "home": "Bogga Hore",
+    "products": "Alaabooyinka",
+    "order": "Dalbo",
+    "blog": "Buloogga",
+    "about": "Nagu Saabsan",
+    "contact": "Nala Soo Xiriir",
+    "faq": "Su'aalaha",
+    "helpCenter": "Xarunta Caawinta",
+    "admin": "Maamulka",
+    "signIn": "Soo Gal",
+    "account": "Akoon",
+    "searchPlaceholder": "Raadi alaab, qaybo, ama maqaallo..."
+  },
+  "hero": {
+    "tagline": "The Home of Quality Product — Hoyga Alaabta Tayada Leh",
+    "headline": "Build an Business with seven Sunday",
+    "subtitle": "Seven Sunday Manufacturing & Trading PLC waxay Itoobiya ka soo saartaa oo ay ka qaybisaa roogag tayo leh, sijaayado, xaashiyaha aluminiyamka, joodariyaal, qalabka cod-celinta, iyo qalabka istuudiyaha.",
+    "exploreProducts": "Eeg Alaabooyinka",
+    "orderNow": "Dalbo Hadda",
+    "learnAboutUs": "Naga Baro Wax Badan"
+  },
+  "sections": {
+    "categoriesTitle": "Qaybaha Alaabta",
+    "categoriesSubtitle": "Sahami dhammaan siddeedda qaybood ee Seven Sunday Ethiopia.",
+    "featuredTitle": "Alaabooyinka La Xulay",
+    "featuredSubtitle": "ትራስ — Tirase iyo ኮንፈርት ብርድልብስ — Konferete berede lebese",
+    "benefitsTitle": "Sababta Aad Noola Shaqaynayso",
+    "blogTitle": "Warbixino & Daraasado",
+    "blogSubtitle": "Read all case studies about our product — Akhri daraasadaha alaabtayada",
+    "videosTitle": "Bandhigga Warshadda & Alaabta",
+    "appTitle": "Click here to download our app — Guji halkan si aad u soo dejiso app-kayaga",
+    "staffTitle": "Hoggaanka & Kooxda",
+    "newsletterTitle": "La Soco Alaabooyinka Cusub"
+  },
+  "actions": {
+    "viewProducts": "Eeg Alaabooyinka",
+    "viewDetails": "Faahfaahin Dheeraad ah",
+    "orderNow": "Dalbo Hadda",
+    "addToCart": "Ku Dar Dambiisha",
+    "readMore": "Sii Akhri",
+    "exploreMore": "Sii Sahami",
+    "subscribe": "Is-qor",
+    "submitOrder": "Dir Dalabka",
+    "contactForPrice": "La Xiriir Qiimaha"
+  }
+}
