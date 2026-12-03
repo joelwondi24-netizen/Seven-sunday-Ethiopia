@@ -19,6 +19,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { formatBirr } from '../utils/formatPrice.ts';
 import {
   AuthUser,
   BlogPostRecord,
@@ -124,9 +125,9 @@ export const BlogDetailsPage: React.FC<{
 /* ---------------- ABOUT PAGE ---------------- */
 export const AboutPage: React.FC<{
   settings: CompanySettingsRecord;
-  staff: StaffMemberRecord[];
+  staff?: StaffMemberRecord[];
   onNavigate: (page: PageRoute) => void;
-}> = ({ settings, staff, onNavigate }) => (
+}> = ({ settings, onNavigate }) => (
   <section className="py-12 bg-white dark:bg-[#0F172A]">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
       <div className="grid lg:grid-cols-12 gap-8 items-center">
@@ -187,20 +188,6 @@ export const AboutPage: React.FC<{
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {settings.supportStatement} Dedicated repair assessments keep residential and studio investments performing.
           </p>
-        </div>
-      </div>
-
-      <div>
-        <h2 className="text-2xl font-bold text-[#293858] dark:text-white mb-5">Leadership & Team</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {staff.map((m) => (
-            <div key={m.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
-              <img src={m.photo} alt={m.name} className="w-16 h-16 rounded-full mx-auto object-cover" />
-              <p className="font-bold text-sm text-[#293858] dark:text-white">{m.name}</p>
-              <p className="text-xs text-[#1178B9] font-semibold">{m.title}</p>
-              <p className="text-[11px] font-mono-tabular text-slate-500">{m.phone}</p>
-            </div>
-          ))}
         </div>
       </div>
     </div>
@@ -896,7 +883,7 @@ export const AuthAccountPage: React.FC<{
                         {ord.status}
                       </span>
                       <p className="text-xs font-mono-tabular tabular-nums mt-1">
-                        {ord.subtotalEtb !== null ? `${ord.subtotalEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                        {ord.subtotalEtb !== null ? formatBirr(ord.subtotalEtb) : 'Contact for Price'}
                       </p>
                     </div>
                   </div>

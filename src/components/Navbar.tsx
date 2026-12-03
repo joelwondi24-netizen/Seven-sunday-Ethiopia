@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { ActiveLanguageCode, LanguageLocaleOption, TranslationDictionary } from '../i18n/useTranslation.ts';
+import { formatBirr } from '../utils/formatPrice.ts';
 import {
   AuthUser,
   BlogPostRecord,
@@ -239,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="truncate font-medium text-[#293858] dark:text-slate-100">{prod.name}</span>
                           <span className="text-xs font-mono-tabular text-[#1178B9] shrink-0">
-                            {prod.priceEtb !== null ? `${prod.priceEtb.toLocaleString('en-US')} birr` : t.actions.contactForPrice}
+                            {prod.priceEtb !== null ? formatBirr(prod.priceEtb) : t.actions.contactForPrice}
                           </span>
                         </button>
                       ))}

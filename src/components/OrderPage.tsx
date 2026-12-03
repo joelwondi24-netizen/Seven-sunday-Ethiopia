@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardList, PackageSearch, Printer, Trash2 } from 'lucide-react';
 import { AuthUser, BasketItem, CategoryRecord, CompanySettingsRecord, OrderRecord, ProductRecord } from '../types.ts';
+import { formatBirr } from '../utils/formatPrice.ts';
 
 interface OrderPageProps {
   categories: CategoryRecord[];
@@ -223,54 +224,54 @@ export const OrderPage: React.FC<OrderPageProps> = ({
                   <p className="font-bold text-[#293858] dark:text-white">{item.name}</p>
                   <div className="flex flex-wrap justify-between gap-2 text-slate-600 dark:text-slate-300 font-mono-tabular">
                     <span>Size: {item.size} &middot; Qty: {item.quantity}</span>
-                    <span className="font-bold text-[#1178B9]">
-                      {item.lineTotalEtb !== null ? `${item.lineTotalEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
-                    </span>
+                      <span className="font-bold text-[#1178B9]">
+                        {item.lineTotalEtb !== null ? formatBirr(item.lineTotalEtb) : 'Contact for Price'}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            {/* Desktop Table */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-xs uppercase text-slate-500">
-                    <th className="py-2 pr-4">Product</th>
-                    <th className="py-2 pr-4">Size</th>
-                    <th className="py-2 pr-4">Qty</th>
-                    <th className="py-2 text-right">Line Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {confirmedOrder.items.map((item, idx) => (
-                    <tr key={idx}>
-                      <td className="py-2.5 pr-4 font-semibold text-[#293858] dark:text-white">{item.name}</td>
-                      <td className="py-2.5 pr-4 font-mono-tabular text-xs">{item.size}</td>
-                      <td className="py-2.5 pr-4 font-mono-tabular">{item.quantity}</td>
-                      <td className="py-2.5 text-right font-mono-tabular">
-                        {item.lineTotalEtb !== null ? `${item.lineTotalEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
-                      </td>
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-xs uppercase text-slate-500">
+                      <th className="py-2 pr-4">Product</th>
+                      <th className="py-2 pr-4">Size</th>
+                      <th className="py-2 pr-4">Qty</th>
+                      <th className="py-2 text-right">Line Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {confirmedOrder.items.map((item, idx) => (
+                      <tr key={idx}>
+                        <td className="py-2.5 pr-4 font-semibold text-[#293858] dark:text-white">{item.name}</td>
+                        <td className="py-2.5 pr-4 font-mono-tabular text-xs">{item.size}</td>
+                        <td className="py-2.5 pr-4 font-mono-tabular">{item.quantity}</td>
+                        <td className="py-2.5 text-right font-mono-tabular">
+                          {item.lineTotalEtb !== null ? formatBirr(item.lineTotalEtb) : 'Contact for Price'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-            <div className="p-4 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-              <span>
-                Email Status:{' '}
-                <strong>
-                  {confirmedOrder.emailStatus === 'sent'
-                    ? 'Confirmation email dispatched'
-                    : 'Order recorded safely in system (configure SMTP in environment to send live email)'}
-                </strong>
-              </span>
-              <span className="font-bold text-base text-[#1178B9] font-mono-tabular">
-                {confirmedOrder.subtotalEtb !== null
-                  ? `Subtotal: ${confirmedOrder.subtotalEtb.toLocaleString('en-US')} birr`
-                  : 'Subtotal: Quote Pending (Contact for Price items)'}
-              </span>
+              <div className="p-4 rounded-xl bg-[#F3F5F8] dark:bg-[#0F172A] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <span>
+                  Email Status:{' '}
+                  <strong>
+                    {confirmedOrder.emailStatus === 'sent'
+                      ? 'Confirmation email dispatched'
+                      : 'Order recorded safely in system (configure SMTP in environment to send live email)'}
+                  </strong>
+                </span>
+                <span className="font-bold text-base text-[#1178B9] font-mono-tabular">
+                  {confirmedOrder.subtotalEtb !== null
+                    ? `Subtotal: ${formatBirr(confirmedOrder.subtotalEtb)}`
+                    : 'Subtotal: Quote Pending (Contact for Price items)'}
+                </span>
             </div>
 
             <button
@@ -323,7 +324,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
                                   .filter((p) => p.categoryId === cat.id)
                                   .map((p) => (
                                     <option key={p.id} value={p.id}>
-                                      {p.name} — {p.priceEtb !== null ? `${p.priceEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                                      {p.name} — {p.priceEtb !== null ? formatBirr(p.priceEtb) : 'Contact for Price'}
                                     </option>
                                   ))}
                               </optgroup>
@@ -372,7 +373,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
                             <span>SKU: {selectedProd.sku} &middot; {selectedProd.stockStatus}</span>
                             <span className="font-mono-tabular font-semibold text-[#1178B9]">
                               {selectedProd.priceEtb !== null
-                                ? `${(selectedProd.priceEtb * line.quantity).toLocaleString('en-US')} birr`
+                                ? formatBirr(selectedProd.priceEtb * line.quantity)
                                 : 'Contact for Price'}
                             </span>
                           </div>
@@ -475,7 +476,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
                 <div className="flex justify-between text-base pt-2">
                   <span className="font-bold text-[#293858] dark:text-white">Priced Subtotal</span>
                   <span className="font-bold text-[#1178B9] font-mono-tabular">
-                    {estimatedSubtotal.toLocaleString('en-US')} birr
+                    {formatBirr(estimatedSubtotal)}
                   </span>
                 </div>
                 {hasContactPricing && (
@@ -549,7 +550,7 @@ export const OrderPage: React.FC<OrderPageProps> = ({
               </div>
               <span className="font-bold text-[#1178B9] font-mono-tabular">
                 {lookupResult.subtotalEtb !== null
-                  ? `${lookupResult.subtotalEtb.toLocaleString('en-US')} birr`
+                  ? formatBirr(lookupResult.subtotalEtb)
                   : 'Contact for Price'}
               </span>
             </div>

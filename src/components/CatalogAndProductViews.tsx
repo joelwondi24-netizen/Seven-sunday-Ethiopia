@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Plus, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { TranslationDictionary } from '../i18n/useTranslation.ts';
 import { BasketItem, CategoryRecord, PageRoute, ProductRecord } from '../types.ts';
+import { formatBirr } from '../utils/formatPrice.ts';
 
 interface ProductsPageProps {
   categories: CategoryRecord[];
@@ -205,9 +206,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   <div className="px-4 pb-4 space-y-2.5">
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                       <span className="font-bold text-sm text-[#293858] dark:text-white font-mono-tabular">
-                        {product.priceEtb !== null
-                          ? `${product.priceEtb.toLocaleString('en-US')} birr`
-                          : t.actions.contactForPrice}
+                        {product.priceEtb !== null ? formatBirr(product.priceEtb) : t.actions.contactForPrice}
                       </span>
                       <span className="text-[11px] px-2 py-0.5 rounded bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-200 font-medium">
                         {product.stockStatus}
@@ -365,9 +364,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 {product.name}
               </h1>
               <p className="text-2xl font-bold text-[#1178B9] font-mono-tabular">
-                {product.priceEtb !== null
-                  ? `${product.priceEtb.toLocaleString('en-US')} birr`
-                  : t.actions.contactForPrice}
+                {product.priceEtb !== null ? formatBirr(product.priceEtb) : t.actions.contactForPrice}
               </p>
             </div>
 
@@ -442,7 +439,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   <div className="p-3.5 space-y-1">
                     <h3 className="font-bold text-sm text-[#293858] dark:text-white truncate">{rel.name}</h3>
                     <p className="text-xs font-mono-tabular text-[#1178B9]">
-                      {rel.priceEtb !== null ? `${rel.priceEtb.toLocaleString('en-US')} birr` : t.actions.contactForPrice}
+                      {rel.priceEtb !== null ? formatBirr(rel.priceEtb) : t.actions.contactForPrice}
                     </p>
                   </div>
                 </button>
@@ -533,9 +530,7 @@ export const QuoteBagDrawer: React.FC<QuoteBagDrawerProps> = ({
                   <h3 className="font-bold text-sm text-[#293858] dark:text-white truncate">{item.product.name}</h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular">
                     Size: {item.size} &middot;{' '}
-                    {item.product.priceEtb !== null
-                      ? `${item.product.priceEtb.toLocaleString('en-US')} birr`
-                      : 'Contact for Price'}
+                    {item.product.priceEtb !== null ? formatBirr(item.product.priceEtb) : 'Contact for Price'}
                   </p>
                   <div className="flex items-center justify-between pt-1">
                     <input
@@ -564,7 +559,7 @@ export const QuoteBagDrawer: React.FC<QuoteBagDrawerProps> = ({
           <div className="flex items-center justify-between text-sm">
             <span className="font-semibold text-slate-600 dark:text-slate-300">Estimated Priced Items</span>
             <span className="font-bold text-[#293858] dark:text-white font-mono-tabular">
-              {pricedTotal.toLocaleString('en-US')} birr
+              {formatBirr(pricedTotal)}
             </span>
           </div>
           {hasContactItems && (

@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 import { TranslationDictionary } from '../i18n/useTranslation.ts';
+import { formatBirr } from '../utils/formatPrice.ts';
 import {
   BlogPostRecord,
   CategoryRecord,
@@ -53,7 +54,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   categories,
   products,
   blogPosts,
-  staff,
   videos,
   t,
   onNavigate,
@@ -68,7 +68,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [subLoading, setSubLoading] = useState(false);
 
   const featuredProducts = products.filter((p) => p.featured).slice(0, 8);
-  const visibleStaff = [...staff].sort((a, b) => a.displayOrder - b.displayOrder).slice(0, 5);
 
   const serviceCards = [
     {
@@ -373,9 +372,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="px-4 pb-4 space-y-2.5">
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
                       <span className="font-bold text-sm text-[#293858] dark:text-white font-mono-tabular">
-                        {product.priceEtb !== null
-                          ? `${product.priceEtb.toLocaleString('en-US')} birr`
-                          : t.actions.contactForPrice}
+                        {product.priceEtb !== null ? formatBirr(product.priceEtb) : t.actions.contactForPrice}
                       </span>
                       <span className="text-[11px] px-2 py-0.5 rounded bg-[#F3F5F8] dark:bg-slate-800 text-[#293858] dark:text-slate-200 font-medium shrink-0">
                         {product.stockStatus}
@@ -691,49 +688,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <p className="text-slate-300">Installable desktop shortcut via Edge or Chrome address bar.</p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 10. STAFF MEMBERS SECTION (5 CONFIGURABLE SLOTS) */}
-      <section className="py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#293858] dark:text-white">
-              {t.sections.staffTitle}
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Executive management and functional team leaders across Seven Sunday Ethiopia.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {visibleStaff.map((member) => (
-              <div
-                key={member.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] p-4 text-center space-y-3"
-              >
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  className="w-20 h-20 rounded-full mx-auto object-cover border-2 border-[#1178B9]/30 bg-[#F3F5F8]"
-                />
-                <div className="space-y-1">
-                  <h3 className="font-bold text-sm text-[#293858] dark:text-white">{member.name}</h3>
-                  <p className="text-xs font-semibold text-[#1178B9]">{member.title}</p>
-                </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <p className="flex items-center justify-center gap-1 font-mono-tabular">
-                    <Phone className="w-3 h-3 text-[#1178B9]" />
-                    {member.phone}
-                  </p>
-                  <p className="flex items-center justify-center gap-1 break-all">
-                    <Mail className="w-3 h-3 text-[#1178B9] shrink-0" />
-                    <span>{member.email}</span>
-                  </p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

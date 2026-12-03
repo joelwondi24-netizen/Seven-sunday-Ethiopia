@@ -530,7 +530,7 @@ function buildInitialProducts(): ProductRecord[] {
     'Isolation Carpet Runner',
   ];
 
-  // Category 1: ምንጣፍ (120 x 180, 29000 birr)
+  // Category 1: ምንጣፍ (120 x 180, 00,000 birr)
   for (let i = 0; i < 8; i++) {
     products.push({
       id: `prod-c1-${i + 1}`,
@@ -539,7 +539,7 @@ function buildInitialProducts(): ProductRecord[] {
       name: `ምንጣፍ — ${cat1Variants[i]}`,
       amharicName: 'ምንጣፍ',
       size: '120 x 180',
-      priceEtb: 29000,
+      priceEtb: 0,
       shortDescription: `Sample listing: ${cat1Variants[i]} in standard 120 x 180 dimension (editable in Admin).`,
       fullDescription: `Seven Sunday ምንጣፍ (${cat1Variants[i]}) crafted for lasting interior wear resistance and vibrant motif retention. Standard initial dimension 120 x 180.`,
       image: cat1Images[i],
@@ -553,7 +553,7 @@ function buildInitialProducts(): ProductRecord[] {
     });
   }
 
-  // Category 2: መስገጃ (120 x 180, 29000 birr)
+  // Category 2: መስገጃ (120 x 180, 00,000 birr)
   for (let i = 0; i < 8; i++) {
     products.push({
       id: `prod-c2-${i + 1}`,
@@ -562,7 +562,7 @@ function buildInitialProducts(): ProductRecord[] {
       name: `መስገጃ — ${cat2Variants[i]}`,
       amharicName: 'መስገጃ',
       size: '120 x 180',
-      priceEtb: 29000,
+      priceEtb: 0,
       shortDescription: `Sample listing: ${cat2Variants[i]} cushioned prayer surface in 120 x 180.`,
       fullDescription: `Seven Sunday መስገጃ (${cat2Variants[i]}) engineered with plush underfoot support and anti-slip backing for prayer halls and homes.`,
       image: cat2Images[i],
@@ -576,7 +576,7 @@ function buildInitialProducts(): ProductRecord[] {
     });
   }
 
-  // Category 3: አልሙኒየም ሺት (120 x 180, 29000 birr)
+  // Category 3: አልሙኒየም ሺት (120 x 180, 00,000 birr)
   for (let i = 0; i < 8; i++) {
     products.push({
       id: `prod-c3-${i + 1}`,
@@ -585,7 +585,7 @@ function buildInitialProducts(): ProductRecord[] {
       name: `አልሙኒየም ሺት — ${cat3Variants[i]}`,
       amharicName: 'አልሙኒየም ሺት',
       size: '120 x 180',
-      priceEtb: 29000,
+      priceEtb: 0,
       shortDescription: `Sample listing: ${cat3Variants[i]} reflective thermal barrier (120 x 180).`,
       fullDescription: `Seven Sunday አልሙኒየም ሺት (${cat3Variants[i]}) reduces radiant heat transfer in warehouses, roofs, and residential attics.`,
       image: cat3Images[i],
@@ -599,7 +599,7 @@ function buildInitialProducts(): ProductRecord[] {
     });
   }
 
-  // Category 4: ፍራሽ — Mattresses (120 x 180, 29000 birr)
+  // Category 4: ፍራሽ — Mattresses (120 x 180, 00,000 birr)
   for (let i = 0; i < 8; i++) {
     products.push({
       id: `prod-c4-${i + 1}`,
@@ -608,7 +608,7 @@ function buildInitialProducts(): ProductRecord[] {
       name: `ፍራሽ — ${cat4Variants[i]}`,
       amharicName: 'ፍራሽ',
       size: '120 x 180',
-      priceEtb: 29000,
+      priceEtb: 0,
       shortDescription: `Sample listing: ${cat4Variants[i]} orthopedic mattress (120 x 180).`,
       fullDescription: `Seven Sunday ፍራሽ (${cat4Variants[i]}) manufactured with resilient high-density foam core and breathable quilted knit cover.`,
       image: cat4Images[i],
@@ -1157,6 +1157,10 @@ export function loadDb(): DatabaseSchema {
       } else if (next.categoryId === 'cat-8' && next.image === '/assets/placeholders/comforter-sample.svg') {
         next.image = comforterImgs[c8Idx % comforterImgs.length];
         c8Idx += 1;
+        migrated = true;
+      }
+      if (next.priceEtb === 29000) {
+        next.priceEtb = 0;
         migrated = true;
       }
       return next;

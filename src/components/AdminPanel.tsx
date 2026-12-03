@@ -21,6 +21,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { formatBirr } from '../utils/formatPrice.ts';
 import {
   AdminOverviewPayload,
   BlogPostRecord,
@@ -566,7 +567,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                     name: '',
                     amharicName: '',
                     size: '120 x 180',
-                    priceEtb: 29000,
+                    priceEtb: 0,
                     stockStatus: 'In Stock',
                     stockQty: 10,
                     image: '/assets/aistudio/carpat_5_baa57872.jpeg',
@@ -758,7 +759,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
                     <span className="font-mono-tabular font-bold text-[#1178B9]">
-                      {p.priceEtb !== null ? `${p.priceEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                      {p.priceEtb !== null ? formatBirr(p.priceEtb) : 'Contact for Price'}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -801,7 +802,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onRefreshPublicData }) =
                       <td className="p-3 font-semibold">{p.name}</td>
                       <td className="p-3 font-mono-tabular whitespace-nowrap">{p.size}</td>
                       <td className="p-3 font-mono-tabular whitespace-nowrap">
-                        {p.priceEtb !== null ? `${p.priceEtb.toLocaleString('en-US')} birr` : 'Contact for Price'}
+                        {p.priceEtb !== null ? formatBirr(p.priceEtb) : 'Contact for Price'}
                       </td>
                       <td className="p-3 whitespace-nowrap">{p.stockStatus}</td>
                       <td className="p-3 text-right space-x-2 whitespace-nowrap">

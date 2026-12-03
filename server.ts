@@ -364,7 +364,7 @@ async function startServer(): Promise<void> {
       const itemSummaryLines = snapshots.map(
         (it) =>
           `• ${it.name} | Size: ${it.size} | Qty: ${it.quantity} | ${
-            it.lineTotalEtb !== null ? `ETB ${it.lineTotalEtb.toLocaleString('en-US')}` : 'Contact for Price'
+            it.lineTotalEtb !== null ? `ETB ${it.lineTotalEtb === 0 ? '00,000' : it.lineTotalEtb.toLocaleString('en-US')}` : 'Contact for Price'
           }`
       );
 
@@ -381,7 +381,7 @@ async function startServer(): Promise<void> {
           `Delivery Address: ${deliveryAddress} (${deliveryPreference})`,
           hasUnpricedItem
             ? 'Note: One or more items are marked Contact for Price. Our team will confirm exact pricing shortly.'
-            : `Order Subtotal: ETB ${numericSubtotal.toLocaleString('en-US')}`,
+            : `Order Subtotal: ETB ${numericSubtotal === 0 ? '00,000' : numericSubtotal.toLocaleString('en-US')}`,
         ],
       });
 
@@ -789,7 +789,7 @@ async function startServer(): Promise<void> {
           matchedProducts: matchedProducts.map((p) => ({
             name: p.name,
             size: p.size,
-            priceEtb: p.priceEtb ?? 'Contact for Price',
+            priceEtb: p.priceEtb === 0 ? '00,000 birr' : (p.priceEtb ?? 'Contact for Price'),
           })),
           faqs: db.faqs.filter((f) => f.published).map((f) => ({ q: f.question, a: f.answer })),
         };
@@ -811,7 +811,7 @@ async function startServer(): Promise<void> {
         .map(
           (p) =>
             `${p.name} (Size: ${p.size}, Price: ${
-              p.priceEtb !== null ? `ETB ${p.priceEtb.toLocaleString('en-US')}` : 'Contact for Price'
+              p.priceEtb !== null ? `ETB ${p.priceEtb === 0 ? '00,000' : p.priceEtb.toLocaleString('en-US')}` : 'Contact for Price'
             })`
         )
         .join('; ');
