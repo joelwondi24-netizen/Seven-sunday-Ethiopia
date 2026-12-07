@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AdminPanel } from './components/AdminPanel.tsx';
+import { AdminDashboard } from './components/admin/AdminDashboard.tsx';
+import { isAnyAdminRole } from './components/admin/adminI18n.ts';
 import { ProductDetailsPage, ProductsPage, QuoteBagDrawer } from './components/CatalogAndProductViews.tsx';
 import {
   AboutPage,
@@ -27,8 +28,10 @@ import {
   FaqEntryRecord,
   PageRoute,
   ProductRecord,
+  ServiceRecord,
   StaffMemberRecord,
   VideoDisplayRecord,
+  WebsiteSectionRecord,
 } from './types.ts';
 
 const FALLBACK_SETTINGS: CompanySettingsRecord = {
@@ -108,6 +111,8 @@ export default function App() {
   const [faqs, setFaqs] = useState<FaqEntryRecord[]>([]);
   const [staff, setStaff] = useState<StaffMemberRecord[]>([]);
   const [videos, setVideos] = useState<VideoDisplayRecord[]>([]);
+  const [services, setServices] = useState<ServiceRecord[]>([]);
+  const [websiteSections, setWebsiteSections] = useState<WebsiteSectionRecord[]>([]);
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const [basketOpen, setBasketOpen] = useState(false);
@@ -131,7 +136,7 @@ export default function App() {
 
   const loadPublicData = useCallback(async () => {
     try {
-      const [sRes, cRes, pRes, bRes, fRes, stRes, vRes, mRes] = await Promise.all([
+      const [sRes, cRes, pRes, bRes, fRes, stRes, vRes, srvRes, secRes, mRes] = await Promise.all([
         fetch('/api/settings/public'),
         fetch('/api/categories'),
         fetch('/api/products'),
@@ -139,6 +144,8 @@ export default function App() {
         fetch('/api/faq'),
         fetch('/api/staff'),
         fetch('/api/videos'),
+        fetch('/api/services'),
+        fetch('/api/sections'),
         fetch('/api/auth/me'),
       ]);
       if (sRes.ok) {
@@ -151,6 +158,8 @@ export default function App() {
       if (fRes.ok) setFaqs((await fRes.json()).faqs || []);
       if (stRes.ok) setStaff((await stRes.json()).staff || []);
       if (vRes.ok) setVideos((await vRes.json()).videos || []);
+      if (srvRes.ok) setServices((await srvRes.json()).services || []);
+      if (secRes.ok) setWebsiteSections((await secRes.json()).sections || []);
       if (mRes.ok) setUser((await mRes.json()).user || null);
     } catch {
       // Keep fallback state if server temporarily unreachable
@@ -160,6 +169,65 @@ export default function App() {
   useEffect(() => {
     loadPublicData();
   }, [loadPublicData]);
+
+  // Real session visit analytics tracking (skip /admin and admin live-preview iframe)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.pathname.startsWith('/admin') || params.get('preview') === 'admin') return;
+    if (!sessionStorage.getItem('ss_visit_logged')) {
+      sessionStorage.setItem('ss_visit_logged', '1');
+      fetch('/api/analytics/visit', { method: 'POST' }).catch(() => {});
+    }
+  }, []);
+
+  // Pre-Publish Live Preview bridge when embedded inside Admin Appearance Studio (?preview=admin)
+  useEffect(() => {
+    const isPreview = new URLSearchParams(window.location.search).get('preview') === 'admin';
+    if (!isPreview) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data as {
+        type?: string;
+        settings?: CompanySettingsRecord;
+        websiteSections?: WebsiteSectionRecord[];
+      };
+      if (payload?.type === 'SS_ADMIN_LIVE_PREVIEW') {
+        if (payload.settings) setSettings(payload.settings);
+        if (Array.isArray(payload.websiteSections)) setWebsiteSections(payload.websiteSections);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  // Apply live Appearance tokens & Google Analytics if configured
+  useEffect(() => {
+    const app = settings.appearance;
+    const root = document.documentElement;
+    if (app?.primaryColor) root.style.setProperty('--brand-primary', app.primaryColor);
+    if (app?.secondaryColor) root.style.setProperty('--brand-secondary', app.secondaryColor);
+    if (app?.hoverColor) root.style.setProperty('--brand-hover', app.hoverColor);
+    if (app?.fontDisplay) root.style.setProperty('--font-display', app.fontDisplay);
+    if (app?.fontBody) root.style.setProperty('--font-sans', app.fontBody);
+    if (app?.faviconUrl) {
+      const iconLink = document.querySelector('link[rel="icon"]');
+      if (iconLink) iconLink.setAttribute('href', app.faviconUrl);
+    }
+  }, [settings.appearance]);
+
+  useEffect(() => {
+    const gaId = settings.seo?.googleAnalyticsId?.trim();
+    if (!gaId || !/^G-[A-Z0-9]+$/i.test(gaId)) return;
+    if (document.getElementById('ss-ga4-script')) return;
+    const s = document.createElement('script');
+    s.id = 'ss-ga4-script';
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(s);
+    const inline = document.createElement('script');
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`;
+    document.head.appendChild(inline);
+  }, [settings.seo?.googleAnalyticsId]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -191,18 +259,19 @@ export default function App() {
       pathname.startsWith('/employee') ||
       pathname.startsWith('/customer/dashboard');
 
+    const customPageSeo = settings.seo?.pageMeta?.[currentPage];
     const base = (settings.seo?.canonicalBase || 'https://sevensundayethiopia.onrender.com').replace(/\/+$/, '');
     const pageTitleMap: Record<PageRoute, string> = {
       home: settings.seo?.siteTitle || '7Sunday Meet | Seven Sunday Ethiopia Official Website',
-      products: 'Products Catalog | Seven Sunday Ethiopia',
+      products: customPageSeo?.title || 'Products Catalog | Seven Sunday Ethiopia',
       'product-details': `${activeProduct?.name || 'Product Details'} | Seven Sunday Ethiopia`,
-      order: 'Online Ordering | Seven Sunday Ethiopia',
-      blog: 'Latest Insights & Stories | Seven Sunday Ethiopia',
+      order: customPageSeo?.title || 'Online Ordering | Seven Sunday Ethiopia',
+      blog: customPageSeo?.title || 'Latest Insights & Stories | Seven Sunday Ethiopia',
       'blog-details': `${activeBlogPost?.seoTitle || activeBlogPost?.title || 'Article'} | Seven Sunday Ethiopia`,
-      about: 'About Us | Seven Sunday Manufacturing & Trading PLC',
-      contact: 'Contact & Service Support | Seven Sunday Ethiopia',
-      faq: 'Frequently Asked Questions | Seven Sunday Ethiopia',
-      'help-center': 'Help Center | Seven Sunday Ethiopia',
+      about: customPageSeo?.title || 'About Us | Seven Sunday Manufacturing & Trading PLC',
+      contact: customPageSeo?.title || 'Contact & Service Support | Seven Sunday Ethiopia',
+      faq: customPageSeo?.title || 'Frequently Asked Questions | Seven Sunday Ethiopia',
+      'help-center': customPageSeo?.title || 'Help Center | Seven Sunday Ethiopia',
       terms: 'Terms & Conditions | Seven Sunday Ethiopia',
       privacy: 'Privacy Policy | Seven Sunday Ethiopia',
       cookies: 'Cookie Policy | Seven Sunday Ethiopia',
@@ -226,9 +295,28 @@ export default function App() {
         'content',
         isPrivatePage
           ? 'Private account and administration portal for Seven Sunday Manufacturing & Trading PLC.'
-          : settings.seo?.metaDescription ||
+          : customPageSeo?.description ||
+              settings.seo?.metaDescription ||
               'Welcome to Seven Sunday Ethiopia. Discover our manufacturing and trading business, products, customer services, online ordering and 7Sunday Meet communication platform.'
       );
+    }
+
+    const keywordsMeta = document.querySelector('meta[name="keywords"]');
+    if (keywordsMeta && settings.seo?.keywords) {
+      keywordsMeta.setAttribute('content', settings.seo.keywords);
+    }
+
+    const ogImgMeta = document.querySelector('meta[property="og:image"]');
+    if (ogImgMeta && settings.seo?.ogImage) {
+      ogImgMeta.setAttribute(
+        'content',
+        settings.seo.ogImage.startsWith('http') ? settings.seo.ogImage : `${base}${settings.seo.ogImage}`
+      );
+    }
+
+    if (settings.seo?.googleSiteVerification) {
+      const gscMeta = document.querySelector('meta[name="google-site-verification"]');
+      if (gscMeta) gscMeta.setAttribute('content', settings.seo.googleSiteVerification);
     }
 
     const canonicalLink = document.querySelector('link[rel="canonical"]');
@@ -256,10 +344,16 @@ export default function App() {
       setCurrentPage(page);
 
       const url = new URL(window.location.href);
-      if (page === 'home') {
+      if (page === 'admin') {
+        url.pathname = '/admin';
         url.searchParams.delete('page');
       } else {
-        url.searchParams.set('page', page);
+        url.pathname = '/';
+        if (page === 'home') {
+          url.searchParams.delete('page');
+        } else {
+          url.searchParams.set('page', page);
+        }
       }
       window.history.pushState({}, '', url.toString());
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -282,6 +376,53 @@ export default function App() {
   const relatedProducts = activeProduct
     ? products.filter((p) => p.categoryId === activeProduct.categoryId && p.id !== activeProduct.id).slice(0, 4)
     : [];
+
+  // Dedicated Private /admin Console (isolated from public storefront chrome)
+  if (currentPage === 'admin') {
+    return (
+      <AdminDashboard
+        user={user}
+        onAuthChange={setUser}
+        onNavigate={(page) => navigate(page)}
+        onRefreshPublicData={loadPublicData}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((d) => !d)}
+      />
+    );
+  }
+
+  // Maintenance Mode Gate for public visitors when enabled in Admin Settings
+  const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === 'admin';
+  if (settings.operations?.maintenanceMode && !isAnyAdminRole(user?.role) && !isPreviewMode) {
+    return (
+      <div className="min-h-screen bg-[#293858] text-white flex flex-col items-center justify-center p-6 text-center space-y-5">
+        <img
+          src={settings.logoUrl}
+          alt={settings.brandName}
+          className="h-14 w-auto rounded-xl bg-white px-3 py-1.5 object-contain shadow-lg"
+        />
+        <div className="max-w-lg space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold">{settings.brandName}</h1>
+          <p className="text-sm text-[#8CD3FF] font-semibold">{settings.tagline}</p>
+          <p className="text-sm sm:text-base text-slate-200 pt-2">
+            {settings.operations.maintenanceMessage ||
+              'Scheduled maintenance is in progress. We will be back shortly.'}
+          </p>
+        </div>
+        <div className="text-xs text-slate-300 font-mono-tabular space-y-1">
+          <p>Tel / WhatsApp: {settings.phone}</p>
+          <p>{settings.email}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('admin')}
+          className="px-4 py-2 rounded-lg border border-white/25 hover:bg-white/10 text-xs font-semibold"
+        >
+          Administrator Sign In
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0F172A] text-[#293858] dark:text-slate-100">
@@ -312,6 +453,8 @@ export default function App() {
             blogPosts={blogPosts}
             staff={staff}
             videos={videos}
+            services={services}
+            websiteSections={websiteSections}
             t={t}
             onNavigate={navigate}
           />
@@ -385,26 +528,13 @@ export default function App() {
             user={user}
             onAuthChange={(nextUser) => {
               setUser(nextUser);
-              if (nextUser?.role === 'admin') {
+              if (isAnyAdminRole(nextUser?.role)) {
                 navigate('admin');
               }
             }}
             onNavigate={navigate}
           />
         )}
-
-        {currentPage === 'admin' &&
-          (user?.role === 'admin' ? (
-            <AdminPanel onRefreshPublicData={loadPublicData} />
-          ) : (
-            <AuthAccountPage
-              user={user}
-              onAuthChange={(nextUser) => {
-                setUser(nextUser);
-              }}
-              onNavigate={navigate}
-            />
-          ))}
       </main>
 
       <Footer settings={settings} onNavigate={(page) => navigate(page)} />

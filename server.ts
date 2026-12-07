@@ -1,33 +1,26 @@
 import crypto from 'crypto';
 import express, { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
-import multer from 'multer';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
+import { AuthSessionUser, createAdminRouter, runScheduledBackupIfDue } from './server/adminRoutes.ts';
 import { dispatchTransactionalEmail } from './server/emailService.ts';
+import { isAdminRole, normalizeAdminRole, resolveUserPermissions, verifyTotpCode } from './server/security.ts';
 import {
-  appendAuditLog,
+  appendNotification,
   ensureDirs,
   getSessionSecret,
   hashPassword,
   loadDb,
   OrderItemSnapshot,
   OrderRecord,
-  resolveSafeUploadPath,
   saveDb,
   UPLOAD_IMAGE_DIR,
+  UPLOAD_VIDEO_DIR,
   UserRole,
   verifyPassword,
 } from './server/storage.ts';
-
-interface AuthSessionUser {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  role: UserRole;
-}
 
 const SESSION_COOKIE_NAME = 'ss_ethiopia_session';
 
@@ -109,24 +102,55 @@ function setSessionCookie(res: Response, token: string): void {
   });
 }
 
-function slugify(input: string): string {
-  return (
-    input
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || `post-${crypto.randomUUID().slice(0, 6)}`
-  );
+function signPending2faToken(userId: string, secret: string): string {
+  const data = Buffer.from(JSON.stringify({ uid: userId, type: '2fa', exp: Date.now() + 5 * 60 * 1000 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyPending2faToken(token: string, secret: string): string | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [data, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', secret).update(data).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8')) as { uid?: string; type?: string; exp?: number };
+    if (parsed.type !== '2fa' || !parsed.uid || !parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed.uid;
+  } catch {
+    return null;
+  }
 }
 
 async function startServer(): Promise<void> {
   ensureDirs();
   const sessionSecret = getSessionSecret();
   loadDb();
+  runScheduledBackupIfDue();
+  setInterval(runScheduledBackupIfDue, 60 * 60 * 1000);
 
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '2mb' }));
-  app.use('/uploads', express.static(UPLOAD_IMAGE_DIR));
+  app.use(express.json({ limit: '4mb' }));
+  app.use(
+    '/uploads/videos',
+    express.static(UPLOAD_VIDEO_DIR, {
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
+    })
+  );
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_IMAGE_DIR, {
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
+    })
+  );
 
   // Prevent search engines from indexing private dashboards, APIs, and account portals
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -145,59 +169,78 @@ async function startServer(): Promise<void> {
     next();
   });
 
-  // Explicitly serve crawler files in both dev and production
+  // Explicitly serve dynamic SEO crawler files in both dev and production
   app.get('/robots.txt', (_req: Request, res: Response) => {
+    const db = loadDb();
     res.type('text/plain; charset=utf-8');
+    if (db.settings.seo?.robotsTxt && db.settings.seo.robotsTxt.trim()) {
+      res.send(db.settings.seo.robotsTxt);
+      return;
+    }
     res.sendFile(path.resolve(process.cwd(), 'public', 'robots.txt'));
   });
 
   app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const db = loadDb();
     res.type('application/xml; charset=utf-8');
-    res.sendFile(path.resolve(process.cwd(), 'public', 'sitemap.xml'));
+    if (db.settings.seo?.sitemapEnabled === false) {
+      res.status(404).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
+      return;
+    }
+    const base = (db.settings.seo?.canonicalBase || 'https://sevensundayethiopia.onrender.com').replace(/\/+$/, '');
+    const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const urls = [
+      { loc: `${base}/`, priority: '1.0', changefreq: 'weekly' },
+      { loc: `${base}/?page=products`, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${base}/?page=order`, priority: '0.8', changefreq: 'monthly' },
+      { loc: `${base}/?page=blog`, priority: '0.8', changefreq: 'weekly' },
+      { loc: `${base}/?page=about`, priority: '0.7', changefreq: 'monthly' },
+      { loc: `${base}/?page=contact`, priority: '0.7', changefreq: 'monthly' },
+      { loc: `${base}/?page=faq`, priority: '0.6', changefreq: 'monthly' },
+      { loc: `${base}/?page=help-center`, priority: '0.6', changefreq: 'monthly' },
+    ];
+    const now = Date.now();
+    for (const post of db.blogPosts) {
+      if (post.published && post.status !== 'draft' && (!post.scheduledAt || new Date(post.scheduledAt).getTime() <= now)) {
+        urls.push({ loc: `${base}/?page=blog-details&slug=${encodeURIComponent(post.slug)}`, priority: '0.7', changefreq: 'monthly' });
+      }
+    }
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`)
+      .join('\n')}\n</urlset>`;
+    res.send(xml);
   });
 
   const attachUser = (req: Request & { currentUser?: AuthSessionUser | null }, _res: Response, next: NextFunction) => {
     const cookies = parseCookies(req.headers.cookie);
-    req.currentUser = verifyToken(cookies[SESSION_COOKIE_NAME], sessionSecret);
+    const decoded = verifyToken(cookies[SESSION_COOKIE_NAME], sessionSecret);
+    if (!decoded) {
+      req.currentUser = null;
+      next();
+      return;
+    }
+    const db = loadDb();
+    const dbUser = db.users.find((u) => u.id === decoded.id);
+    if (!dbUser || dbUser.suspended) {
+      req.currentUser = null;
+      next();
+      return;
+    }
+    const normalizedRole = normalizeAdminRole(dbUser.role) || 'customer';
+    req.currentUser = {
+      id: dbUser.id,
+      fullName: dbUser.fullName,
+      email: dbUser.email,
+      phone: dbUser.phone,
+      role: dbUser.role,
+      normalizedRole,
+      permissions: isAdminRole(dbUser.role) ? resolveUserPermissions(db, dbUser) : [],
+      twoFactorEnabled: Boolean(dbUser.twoFactorEnabled),
+      suspended: false,
+    };
     next();
   };
   app.use(attachUser);
-
-  const requireAdmin = (
-    req: Request & { currentUser?: AuthSessionUser | null },
-    res: Response,
-    next: NextFunction
-  ) => {
-    if (!req.currentUser || req.currentUser.role !== 'admin') {
-      res.status(403).json({ error: 'Administrator access required.' });
-      return;
-    }
-    next();
-  };
-
-  // Safe image upload for admin product / logo / blog photos
-  const ALLOWED_IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
-  const imageUpload = multer({
-    storage: multer.diskStorage({
-      destination: (_req, _file, cb) => {
-        ensureDirs();
-        cb(null, UPLOAD_IMAGE_DIR);
-      },
-      filename: (_req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase();
-        cb(null, `img_${crypto.randomUUID().slice(0, 12)}${ext}`);
-      },
-    }),
-    limits: { fileSize: 8 * 1024 * 1024, files: 1 },
-    fileFilter: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      if (!ALLOWED_IMAGE_EXT.has(ext)) {
-        cb(new Error('Only PNG, JPG, WEBP, or SVG images are allowed.'));
-        return;
-      }
-      cb(null, true);
-    },
-  });
 
   // --- HEALTH ---
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -257,15 +300,26 @@ async function startServer(): Promise<void> {
     res.json({ product, category });
   });
 
-  // --- BLOG, FAQ, HELP, STAFF, VIDEOS ---
+  // --- BLOG, FAQ, STAFF, VIDEOS, SERVICES, SECTIONS, ANALYTICS ---
   app.get('/api/blog', (_req: Request, res: Response) => {
     const db = loadDb();
-    res.json({ posts: db.blogPosts.filter((b) => b.published) });
+    const now = Date.now();
+    const posts = db.blogPosts.filter(
+      (b) => b.published && b.status !== 'draft' && (!b.scheduledAt || new Date(b.scheduledAt).getTime() <= now)
+    );
+    res.json({ posts });
   });
 
   app.get('/api/blog/:slug', (req: Request, res: Response) => {
     const db = loadDb();
-    const post = db.blogPosts.find((b) => b.slug === req.params.slug && b.published);
+    const now = Date.now();
+    const post = db.blogPosts.find(
+      (b) =>
+        b.slug === req.params.slug &&
+        b.published &&
+        b.status !== 'draft' &&
+        (!b.scheduledAt || new Date(b.scheduledAt).getTime() <= now)
+    );
     if (!post) {
       res.status(404).json({ error: 'Blog post not found.' });
       return;
@@ -288,6 +342,27 @@ async function startServer(): Promise<void> {
   app.get('/api/videos', (_req: Request, res: Response) => {
     const db = loadDb();
     res.json({ videos: db.videos.filter((v) => v.published) });
+  });
+
+  app.get('/api/services', (_req: Request, res: Response) => {
+    const db = loadDb();
+    const services = [...db.services].filter((s) => s.published).sort((a, b) => a.displayOrder - b.displayOrder);
+    res.json({ services });
+  });
+
+  app.get('/api/sections', (_req: Request, res: Response) => {
+    const db = loadDb();
+    const sections = [...db.websiteSections].sort((a, b) => a.order - b.order);
+    res.json({ sections });
+  });
+
+  app.post('/api/analytics/visit', createRateLimiter(30, 60_000), (_req: Request, res: Response) => {
+    const db = loadDb();
+    const today = new Date().toISOString().slice(0, 10);
+    db.visitorStats.totalVisits = (db.visitorStats.totalVisits || 0) + 1;
+    db.visitorStats.daily[today] = (db.visitorStats.daily[today] || 0) + 1;
+    saveDb(db);
+    res.json({ ok: true });
   });
 
   // --- ORDERS ---
@@ -418,6 +493,13 @@ async function startServer(): Promise<void> {
 
       const freshDb = loadDb();
       freshDb.orders.unshift(order);
+      appendNotification(
+        freshDb,
+        'order',
+        `New Order ${orderReference}`,
+        `${customerName} ordered ${snapshots.length} line item(s).`,
+        'orders'
+      );
       saveDb(freshDb);
 
       res.status(201).json({ order });
@@ -444,7 +526,7 @@ async function startServer(): Promise<void> {
       return;
     }
     const verificationEmail = String(req.query.email || '').trim().toLowerCase();
-    const isAdmin = req.currentUser?.role === 'admin';
+    const isAdmin = isAdminRole(req.currentUser?.role);
     const isOwner =
       (req.currentUser && (order.userId === req.currentUser.id || order.email === req.currentUser.email)) ||
       (verificationEmail && order.email.toLowerCase() === verificationEmail);
@@ -483,6 +565,13 @@ async function startServer(): Promise<void> {
       createdAt: new Date().toISOString(),
     };
     db.contacts.unshift(entry);
+    appendNotification(
+      db,
+      'inquiry',
+      type === 'repair' ? 'New Repair Service Request' : 'New Customer Inquiry',
+      `${name}: ${subject}`,
+      'orders'
+    );
     saveDb(db);
 
     await dispatchTransactionalEmail({
@@ -658,7 +747,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({ user: sessionUser, verificationToken });
   });
 
-  app.post('/api/auth/login', createRateLimiter(15, 60_000), (req: Request, res: Response) => {
+  app.post('/api/auth/login', createRateLimiter(20, 60_000), (req: Request, res: Response) => {
     const email = String(req.body?.email ?? '').trim().toLowerCase();
     const password = String(req.body?.password ?? '');
     if (!email || !password) {
@@ -667,16 +756,157 @@ async function startServer(): Promise<void> {
     }
     const db = loadDb();
     const user = db.users.find((u) => u.email.toLowerCase() === email);
+    const clientIp = String(req.headers['x-forwarded-for'] || req.ip || 'local').split(',')[0].trim();
+    const userAgent = String(req.headers['user-agent'] || '').slice(0, 140);
+
+    const logLoginAttempt = (success: boolean, roleLabel: string, reason: string) => {
+      db.loginActivity.unshift({
+        id: `log_${crypto.randomUUID().slice(0, 10)}`,
+        email,
+        role: roleLabel,
+        success,
+        ip: clientIp,
+        userAgent,
+        reason,
+        createdAt: new Date().toISOString(),
+      });
+      if (db.loginActivity.length > 300) {
+        db.loginActivity = db.loginActivity.slice(0, 300);
+      }
+    };
+
+    if (user?.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
+      logLoginAttempt(false, user.role, 'Account temporarily locked after failed attempts');
+      saveDb(db);
+      res.status(423).json({ error: 'Account temporarily locked due to repeated failed attempts. Try again in 15 minutes.' });
+      return;
+    }
+
     if (!user || !verifyPassword(password, user.passwordHash)) {
+      if (user) {
+        user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
+        if (user.failedLoginAttempts >= 5) {
+          user.lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+          appendNotification(
+            db,
+            'security',
+            'Login Lockout Triggered',
+            `5 consecutive failed logins detected for ${email}. Account locked for 15 minutes.`,
+            'security'
+          );
+        }
+      }
+      logLoginAttempt(false, user?.role || 'unknown', 'Invalid credentials');
+      saveDb(db);
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
     }
+
+    if (user.suspended) {
+      logLoginAttempt(false, user.role, 'Suspended account login rejected');
+      saveDb(db);
+      res.status(403).json({ error: 'This account has been suspended. Contact the Super Administrator.' });
+      return;
+    }
+
+    user.failedLoginAttempts = 0;
+    user.lockedUntil = null;
+
+    if (user.twoFactorEnabled && user.twoFactorSecret) {
+      logLoginAttempt(true, user.role, 'Password verified; awaiting 2FA code');
+      saveDb(db);
+      res.json({
+        requires2fa: true,
+        pendingToken: signPending2faToken(user.id, sessionSecret),
+      });
+      return;
+    }
+
+    user.lastLoginAt = new Date().toISOString();
+    logLoginAttempt(true, user.role, 'Signed in successfully');
+    saveDb(db);
+
+    const normalizedRole = normalizeAdminRole(user.role) || 'customer';
     const sessionUser: AuthSessionUser = {
       id: user.id,
       fullName: user.fullName,
       email: user.email,
       phone: user.phone,
       role: user.role,
+      normalizedRole,
+      permissions: isAdminRole(user.role) ? resolveUserPermissions(db, user) : [],
+      twoFactorEnabled: Boolean(user.twoFactorEnabled),
+      suspended: false,
+    };
+    setSessionCookie(res, signToken(sessionUser, sessionSecret));
+    res.json({ user: sessionUser });
+  });
+
+  app.post('/api/auth/verify-2fa', createRateLimiter(15, 60_000), (req: Request, res: Response) => {
+    const pendingToken = String(req.body?.pendingToken ?? '');
+    const code = String(req.body?.code ?? '').trim();
+    const userId = verifyPending2faToken(pendingToken, sessionSecret);
+    if (!userId) {
+      res.status(401).json({ error: '2FA challenge expired. Please sign in again.' });
+      return;
+    }
+    const db = loadDb();
+    const user = db.users.find((u) => u.id === userId);
+    if (!user || user.suspended || !user.twoFactorSecret) {
+      res.status(403).json({ error: 'Account unavailable for 2FA verification.' });
+      return;
+    }
+
+    let verified = verifyTotpCode(user.twoFactorSecret, code);
+    if (!verified && Array.isArray(user.backupCodes)) {
+      const normalizedCode = code.toUpperCase();
+      const bIdx = user.backupCodes.indexOf(normalizedCode);
+      if (bIdx !== -1) {
+        verified = true;
+        user.backupCodes.splice(bIdx, 1);
+      }
+    }
+
+    if (!verified) {
+      db.loginActivity.unshift({
+        id: `log_${crypto.randomUUID().slice(0, 10)}`,
+        email: user.email,
+        role: user.role,
+        success: false,
+        ip: String(req.headers['x-forwarded-for'] || req.ip || 'local').split(',')[0].trim(),
+        userAgent: String(req.headers['user-agent'] || '').slice(0, 140),
+        reason: 'Invalid 2FA verification code',
+        createdAt: new Date().toISOString(),
+      });
+      saveDb(db);
+      res.status(401).json({ error: 'Invalid 2FA verification or backup code.' });
+      return;
+    }
+
+    user.lastLoginAt = new Date().toISOString();
+    db.loginActivity.unshift({
+      id: `log_${crypto.randomUUID().slice(0, 10)}`,
+      email: user.email,
+      role: user.role,
+      success: true,
+      ip: String(req.headers['x-forwarded-for'] || req.ip || 'local').split(',')[0].trim(),
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 140),
+      reason: 'Signed in with 2FA',
+      createdAt: new Date().toISOString(),
+    });
+    saveDb(db);
+
+    const normalizedRole = normalizeAdminRole(user.role) || 'customer';
+    const sessionUser: AuthSessionUser = {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      normalizedRole,
+      permissions: isAdminRole(user.role) ? resolveUserPermissions(db, user) : [],
+      twoFactorEnabled: Boolean(user.twoFactorEnabled),
+      suspended: false,
     };
     setSessionCookie(res, signToken(sessionUser, sessionSecret));
     res.json({ user: sessionUser });
@@ -833,443 +1063,9 @@ async function startServer(): Promise<void> {
     });
   });
 
-  // --- ADMIN PROTECTED ROUTES ---
-  app.get('/api/admin/overview', requireAdmin, (_req: Request, res: Response) => {
-    const db = loadDb();
-    res.json({
-      stats: {
-        totalOrders: db.orders.length,
-        pendingOrders: db.orders.filter((o) => o.status === 'Pending').length,
-        confirmedOrders: db.orders.filter((o) => o.status === 'Confirmed').length,
-        completedOrders: db.orders.filter((o) => o.status === 'Completed').length,
-        cancelledOrders: db.orders.filter((o) => o.status === 'Cancelled').length,
-        totalProducts: db.products.length,
-        lowStockProducts: db.products.filter((p) => p.stockStatus === 'Low Stock' || p.stockQty <= 5).length,
-        registeredCustomers: db.users.filter((u) => u.role === 'customer').length,
-        newsletterSubscribers: db.subscribers.filter((s) => s.subscribed).length,
-      },
-      orders: db.orders,
-      products: db.products,
-      categories: db.categories,
-      blogPosts: db.blogPosts,
-      staff: db.staff,
-      faqs: db.faqs,
-      videos: db.videos,
-      subscribers: db.subscribers,
-      contacts: db.contacts,
-      emailLogs: db.emailLogs,
-      auditLogs: db.auditLogs,
-      settings: db.settings,
-    });
-  });
+  // --- ENTERPRISE PRIVATE ADMIN ROUTES ---
+  app.use('/api/admin', createAdminRouter());
 
-  app.post(
-    '/api/admin/upload-image',
-    requireAdmin,
-    (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      imageUpload.single('image')(req, res, (err: unknown) => {
-        if (err) {
-          res.status(400).json({ error: err instanceof Error ? err.message : 'Image upload failed.' });
-          return;
-        }
-        if (!req.file) {
-          res.status(400).json({ error: 'No image file provided.' });
-          return;
-        }
-        try {
-          resolveSafeUploadPath(req.file.filename);
-          const url = `/uploads/${req.file.filename}`;
-          const db = loadDb();
-          appendAuditLog(
-            db,
-            req.currentUser?.email || 'admin',
-            'UPLOAD_IMAGE',
-            'media',
-            req.file.filename,
-            `Uploaded image ${req.file.originalname}`
-          );
-          saveDb(db);
-          res.status(201).json({ url });
-        } catch {
-          res.status(400).json({ error: 'Invalid upload file reference.' });
-        }
-      });
-    }
-  );
-
-  // Admin Products CRUD
-  app.post('/api/admin/products', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const now = new Date().toISOString();
-    const rawPrice = req.body?.priceEtb;
-    const priceEtb =
-      rawPrice === '' || rawPrice === null || rawPrice === undefined ? null : Math.max(0, Number(rawPrice) || 0);
-    const id = `prod_${crypto.randomUUID().slice(0, 8)}`;
-    const product = {
-      id,
-      sku: String(req.body?.sku || `SS-${crypto.randomInt(100, 999)}`).trim(),
-      categoryId: String(req.body?.categoryId || 'cat-1'),
-      name: String(req.body?.name || 'New Product').trim(),
-      amharicName: String(req.body?.amharicName || req.body?.name || 'ምርት').trim(),
-      size: String(req.body?.size || '120 x 180').trim(),
-      priceEtb,
-      shortDescription: String(req.body?.shortDescription || '').trim(),
-      fullDescription: String(req.body?.fullDescription || req.body?.shortDescription || '').trim(),
-      image: String(req.body?.image || '/assets/aistudio/trase_1_aebb5dc9.png').trim(),
-      stockStatus: (req.body?.stockStatus || 'In Stock') as 'In Stock' | 'Made to Order' | 'Low Stock' | 'Out of Stock',
-      stockQty: Math.max(0, Number(req.body?.stockQty) || 0),
-      featured: Boolean(req.body?.featured),
-      enabled: req.body?.enabled !== false,
-      isSample: false,
-      createdAt: now,
-      updatedAt: now,
-    };
-    db.products.unshift(product);
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'CREATE_PRODUCT', 'product', id, `Created ${product.name}`);
-    saveDb(db);
-    res.status(201).json({ product });
-  });
-
-  app.put(
-    '/api/admin/products/:id',
-    requireAdmin,
-    (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      const db = loadDb();
-      const idx = db.products.findIndex((p) => p.id === req.params.id);
-      if (idx === -1) {
-        res.status(404).json({ error: 'Product not found.' });
-        return;
-      }
-      const existing = db.products[idx];
-      const rawPrice = req.body?.priceEtb;
-      const priceEtb =
-        rawPrice === '' || rawPrice === null
-          ? null
-          : rawPrice === undefined
-            ? existing.priceEtb
-            : Math.max(0, Number(rawPrice) || 0);
-
-      const updated = {
-        ...existing,
-        sku: req.body?.sku !== undefined ? String(req.body.sku).trim() : existing.sku,
-        categoryId: req.body?.categoryId !== undefined ? String(req.body.categoryId) : existing.categoryId,
-        name: req.body?.name !== undefined ? String(req.body.name).trim() : existing.name,
-        amharicName: req.body?.amharicName !== undefined ? String(req.body.amharicName).trim() : existing.amharicName,
-        size: req.body?.size !== undefined ? String(req.body.size).trim() : existing.size,
-        priceEtb,
-        shortDescription:
-          req.body?.shortDescription !== undefined ? String(req.body.shortDescription).trim() : existing.shortDescription,
-        fullDescription:
-          req.body?.fullDescription !== undefined ? String(req.body.fullDescription).trim() : existing.fullDescription,
-        image: req.body?.image !== undefined ? String(req.body.image).trim() : existing.image,
-        stockStatus: req.body?.stockStatus !== undefined ? req.body.stockStatus : existing.stockStatus,
-        stockQty: req.body?.stockQty !== undefined ? Math.max(0, Number(req.body.stockQty) || 0) : existing.stockQty,
-        featured: req.body?.featured !== undefined ? Boolean(req.body.featured) : existing.featured,
-        enabled: req.body?.enabled !== undefined ? Boolean(req.body.enabled) : existing.enabled,
-        isSample: req.body?.isSample !== undefined ? Boolean(req.body.isSample) : existing.isSample,
-        updatedAt: new Date().toISOString(),
-      };
-      db.products[idx] = updated;
-      appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_PRODUCT', 'product', updated.id, `Updated ${updated.name}`);
-      saveDb(db);
-      res.json({ product: updated });
-    }
-  );
-
-  app.delete(
-    '/api/admin/products/:id',
-    requireAdmin,
-    (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      const db = loadDb();
-      const idx = db.products.findIndex((p) => p.id === req.params.id);
-      if (idx === -1) {
-        res.status(404).json({ error: 'Product not found.' });
-        return;
-      }
-      const removed = db.products[idx];
-      db.products.splice(idx, 1);
-      appendAuditLog(db, req.currentUser?.email || 'admin', 'DELETE_PRODUCT', 'product', removed.id, `Deleted ${removed.name}`);
-      saveDb(db);
-      res.json({ ok: true });
-    }
-  );
-
-  // Admin Categories Update
-  app.put(
-    '/api/admin/categories/:id',
-    requireAdmin,
-    (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      const db = loadDb();
-      const cat = db.categories.find((c) => c.id === req.params.id);
-      if (!cat) {
-        res.status(404).json({ error: 'Category not found.' });
-        return;
-      }
-      Object.assign(cat, {
-        name: req.body?.name ?? cat.name,
-        englishName: req.body?.englishName ?? cat.englishName,
-        description: req.body?.description ?? cat.description,
-        image: req.body?.image ?? cat.image,
-        enabled: req.body?.enabled !== undefined ? Boolean(req.body.enabled) : cat.enabled,
-      });
-      appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_CATEGORY', 'category', cat.id, `Updated ${cat.name}`);
-      saveDb(db);
-      res.json({ category: cat });
-    }
-  );
-
-  // Admin Orders Status & Export
-  app.patch(
-    '/api/admin/orders/:id/status',
-    requireAdmin,
-    async (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      const status = req.body?.status;
-      if (!['Pending', 'Confirmed', 'Completed', 'Cancelled'].includes(status)) {
-        res.status(400).json({ error: 'Invalid order status.' });
-        return;
-      }
-      const db = loadDb();
-      const order = db.orders.find((o) => o.id === req.params.id);
-      if (!order) {
-        res.status(404).json({ error: 'Order not found.' });
-        return;
-      }
-      order.status = status;
-      order.updatedAt = new Date().toISOString();
-      appendAuditLog(
-        db,
-        req.currentUser?.email || 'admin',
-        'UPDATE_ORDER_STATUS',
-        'order',
-        order.orderReference,
-        `Set status to ${status}`
-      );
-      saveDb(db);
-
-      await dispatchTransactionalEmail({
-        recipient: order.email,
-        subject: `Order ${order.orderReference} Status: ${status}`,
-        templateType: 'order_status_update',
-        title: `Order ${order.orderReference} Updated`,
-        paragraphs: [
-          `Hello ${order.customerName},`,
-          `Your order ${order.orderReference} status is now: ${status}.`,
-        ],
-      });
-
-      res.json({ order });
-    }
-  );
-
-  app.get('/api/admin/orders/export', requireAdmin, (_req: Request, res: Response) => {
-    const db = loadDb();
-    const header = 'OrderReference,CustomerName,Email,Phone,Address,SubtotalETB,Status,CreatedAt\n';
-    const rows = db.orders
-      .map((o) =>
-        [
-          o.orderReference,
-          `"${o.customerName.replace(/"/g, '""')}"`,
-          o.email,
-          o.phone,
-          `"${o.deliveryAddress.replace(/"/g, '""')}"`,
-          o.subtotalEtb ?? 'Contact for Price',
-          o.status,
-          o.createdAt,
-        ].join(',')
-      )
-      .join('\n');
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="sevensunday-orders.csv"');
-    res.send(header + rows);
-  });
-
-  // Admin Blog CRUD
-  app.post('/api/admin/blog', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const title = String(req.body?.title || 'Untitled Article').trim();
-    const post = {
-      id: `blog_${crypto.randomUUID().slice(0, 8)}`,
-      slug: slugify(req.body?.slug || title),
-      title,
-      summary: String(req.body?.summary || '').trim(),
-      content: String(req.body?.content || '').trim(),
-      bannerImage: String(req.body?.bannerImage || '/assets/aistudio/branding_of_seven_sunday_website_banner_0f7f444b.png'),
-      seoTitle: String(req.body?.seoTitle || title).trim(),
-      seoDescription: String(req.body?.seoDescription || req.body?.summary || '').trim(),
-      published: req.body?.published !== false,
-      publishedAt: String(req.body?.publishedAt || new Date().toISOString().slice(0, 10)),
-      updatedAt: new Date().toISOString(),
-    };
-    db.blogPosts.unshift(post);
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'CREATE_BLOG', 'blog', post.id, `Created blog ${post.title}`);
-    saveDb(db);
-    res.status(201).json({ post });
-  });
-
-  app.put('/api/admin/blog/:id', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const post = db.blogPosts.find((b) => b.id === req.params.id);
-    if (!post) {
-      res.status(404).json({ error: 'Blog post not found.' });
-      return;
-    }
-    Object.assign(post, {
-      title: req.body?.title ?? post.title,
-      summary: req.body?.summary ?? post.summary,
-      content: req.body?.content ?? post.content,
-      bannerImage: req.body?.bannerImage ?? post.bannerImage,
-      seoTitle: req.body?.seoTitle ?? post.seoTitle,
-      seoDescription: req.body?.seoDescription ?? post.seoDescription,
-      published: req.body?.published !== undefined ? Boolean(req.body.published) : post.published,
-      updatedAt: new Date().toISOString(),
-    });
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_BLOG', 'blog', post.id, `Updated blog ${post.title}`);
-    saveDb(db);
-    res.json({ post });
-  });
-
-  app.delete('/api/admin/blog/:id', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const idx = db.blogPosts.findIndex((b) => b.id === req.params.id);
-    if (idx === -1) {
-      res.status(404).json({ error: 'Blog post not found.' });
-      return;
-    }
-    const [removed] = db.blogPosts.splice(idx, 1);
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'DELETE_BLOG', 'blog', removed.id, `Deleted blog ${removed.title}`);
-    saveDb(db);
-    res.json({ ok: true });
-  });
-
-  // Admin Staff, FAQ, Videos, Settings, Newsletter Campaign, Email Retry
-  app.put('/api/admin/staff/:id', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const member = db.staff.find((s) => s.id === req.params.id);
-    if (!member) {
-      res.status(404).json({ error: 'Staff profile not found.' });
-      return;
-    }
-    Object.assign(member, {
-      name: req.body?.name ?? member.name,
-      title: req.body?.title ?? member.title,
-      phone: req.body?.phone ?? member.phone,
-      email: req.body?.email ?? member.email,
-      photo: req.body?.photo ?? member.photo,
-      displayOrder: req.body?.displayOrder !== undefined ? Number(req.body.displayOrder) : member.displayOrder,
-      published: req.body?.published !== undefined ? Boolean(req.body.published) : member.published,
-      isPlaceholder: req.body?.isPlaceholder !== undefined ? Boolean(req.body.isPlaceholder) : false,
-    });
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_STAFF', 'staff', member.id, `Updated ${member.name}`);
-    saveDb(db);
-    res.json({ member });
-  });
-
-  app.put('/api/admin/faq/:id', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const faq = db.faqs.find((f) => f.id === req.params.id);
-    if (!faq) {
-      res.status(404).json({ error: 'FAQ not found.' });
-      return;
-    }
-    Object.assign(faq, {
-      question: req.body?.question ?? faq.question,
-      answer: req.body?.answer ?? faq.answer,
-      published: req.body?.published !== undefined ? Boolean(req.body.published) : faq.published,
-    });
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_FAQ', 'faq', faq.id, `Updated FAQ ${faq.id}`);
-    saveDb(db);
-    res.json({ faq });
-  });
-
-  app.post('/api/admin/videos', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const video = {
-      id: `vid_${crypto.randomUUID().slice(0, 8)}`,
-      title: String(req.body?.title || 'Company Video').trim(),
-      caption: String(req.body?.caption || '').trim(),
-      category: (req.body?.category || 'Product Demo') as 'Introduction' | 'Manufacturing' | 'Product Demo' | 'Installation & Repair',
-      videoUrl: String(req.body?.videoUrl || '').trim(),
-      isEmbed: Boolean(req.body?.isEmbed),
-      posterImage: String(req.body?.posterImage || '/assets/aistudio/branding_of_seven_sunday_barannd_6d23adff.png').trim(),
-      published: req.body?.published !== false,
-      createdAt: new Date().toISOString(),
-    };
-    if (!video.videoUrl) {
-      res.status(400).json({ error: 'Video URL is required.' });
-      return;
-    }
-    db.videos.unshift(video);
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'ADD_VIDEO', 'video', video.id, `Added video ${video.title}`);
-    saveDb(db);
-    res.status(201).json({ video });
-  });
-
-  app.delete('/api/admin/videos/:id', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const idx = db.videos.findIndex((v) => v.id === req.params.id);
-    if (idx === -1) {
-      res.status(404).json({ error: 'Video not found.' });
-      return;
-    }
-    const [removed] = db.videos.splice(idx, 1);
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'DELETE_VIDEO', 'video', removed.id, `Removed video ${removed.title}`);
-    saveDb(db);
-    res.json({ ok: true });
-  });
-
-  app.put('/api/admin/settings', requireAdmin, (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-    const db = loadDb();
-    const incoming = req.body ?? {};
-    db.settings = {
-      ...db.settings,
-      ...incoming,
-      socialLinks: { ...db.settings.socialLinks, ...(incoming.socialLinks ?? {}) },
-      appDownload: { ...db.settings.appDownload, ...(incoming.appDownload ?? {}) },
-      policies: { ...db.settings.policies, ...(incoming.policies ?? {}) },
-      seo: { ...db.settings.seo, ...(incoming.seo ?? {}) },
-      emailTemplates: { ...db.settings.emailTemplates, ...(incoming.emailTemplates ?? {}) },
-    };
-    appendAuditLog(db, req.currentUser?.email || 'admin', 'UPDATE_SETTINGS', 'settings', 'global', 'Updated site settings');
-    saveDb(db);
-    res.json({ settings: db.settings });
-  });
-
-  app.post(
-    '/api/admin/newsletter/campaign',
-    requireAdmin,
-    async (req: Request & { currentUser?: AuthSessionUser | null }, res: Response) => {
-      const subject = String(req.body?.subject ?? '').trim();
-      const message = String(req.body?.message ?? '').trim();
-      if (!subject || !message) {
-        res.status(400).json({ error: 'Campaign subject and message are required.' });
-        return;
-      }
-      const db = loadDb();
-      const activeSubs = db.subscribers.filter((s) => s.subscribed && s.consentGiven);
-      let processed = 0;
-      for (const sub of activeSubs.slice(0, 50)) {
-        await dispatchTransactionalEmail({
-          recipient: sub.email,
-          subject,
-          templateType: 'newsletter_campaign',
-          title: subject,
-          paragraphs: [`Hello ${sub.name},`, message],
-          footerNote: db.settings.emailTemplates.newsletterFooterNote,
-        });
-        processed += 1;
-      }
-      appendAuditLog(
-        db,
-        req.currentUser?.email || 'admin',
-        'SEND_CAMPAIGN',
-        'newsletter',
-        subject,
-        `Processed campaign for ${processed} consented subscribers`
-      );
-      saveDb(db);
-      res.json({ ok: true, recipientsProcessed: processed });
-    }
-  );
 
   // Error handler
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {

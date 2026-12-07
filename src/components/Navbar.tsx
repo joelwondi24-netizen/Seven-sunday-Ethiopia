@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ActiveLanguageCode, LanguageLocaleOption, TranslationDictionary } from '../i18n/useTranslation.ts';
 import { formatBirr } from '../utils/formatPrice.ts';
+import { isAnyAdminRole } from './admin/adminI18n.ts';
 import {
   AuthUser,
   BlogPostRecord,
@@ -92,7 +93,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     return { matchedCats, matchedProds, matchedPosts };
   }, [query, categories, products, blogPosts]);
 
-  const navLinks: Array<{ page: PageRoute; label: string }> = [
+  const translatedNavLabels: Partial<Record<PageRoute, string>> = {
+    home: t.nav.home,
+    products: t.nav.products,
+    order: t.nav.order,
+    blog: t.nav.blog,
+    about: t.nav.about,
+    contact: t.nav.contact,
+    faq: t.nav.faq,
+    'help-center': t.nav.helpCenter,
+  };
+
+  const defaultNavLinks: Array<{ page: PageRoute; label: string }> = [
     { page: 'home', label: t.nav.home },
     { page: 'products', label: t.nav.products },
     { page: 'order', label: t.nav.order },
@@ -102,6 +114,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     { page: 'faq', label: t.nav.faq },
     { page: 'help-center', label: t.nav.helpCenter },
   ];
+
+  const navLinks: Array<{ page: PageRoute; label: string }> =
+    settings.appearance?.navLinks && settings.appearance.navLinks.length > 0
+      ? [...settings.appearance.navLinks]
+          .filter((item) => item.visible !== false)
+          .sort((a, b) => a.order - b.order)
+          .map((item) => ({
+            page: item.page,
+            label: lang === 'en' ? item.label : translatedNavLabels[item.page] || item.label,
+          }))
+      : defaultNavLinks;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -317,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Account / Admin */}
-          {user?.role === 'admin' && (
+          {isAnyAdminRole(user?.role) && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
@@ -404,7 +427,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {user ? `${t.nav.account} (${user.fullName})` : t.nav.signIn}
             </button>
-            {user?.role === 'admin' && (
+            {isAnyAdminRole(user?.role) && (
               <button
                 type="button"
                 onClick={() => {

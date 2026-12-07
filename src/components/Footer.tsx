@@ -35,6 +35,8 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
     { label: 'TikTok', url: settings.socialLinks.tiktok },
     { label: 'YouTube', url: settings.socialLinks.youtube },
     { label: 'X / Twitter', url: settings.socialLinks.twitter },
+    { label: 'Telegram', url: settings.socialLinks.telegram || '' },
+    { label: 'LinkedIn', url: settings.socialLinks.linkedin || '' },
   ].filter((s) => Boolean(s.url && s.url.trim()));
 
   return (
@@ -44,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
         <div className="space-y-4 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <img
-              src={settings.logoUrl}
+              src={settings.footer?.logoUrl || settings.logoUrl}
               alt={settings.brandName}
               className="h-11 w-auto max-w-[190px] rounded-lg bg-white px-2.5 py-1.5 object-contain shrink-0"
             />
@@ -54,8 +56,8 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
             </div>
           </div>
           <p className="text-sm text-slate-300 leading-relaxed">
-            {settings.companyName}. Quality carpets, prayer mats, aluminum insulation sheets, mattresses, soundproofing,
-            studio materials, pillows, and comforters.
+            {settings.footer?.description ||
+              `${settings.companyName}. Quality carpets, prayer mats, aluminum insulation sheets, mattresses, soundproofing, studio materials, pillows, and comforters.`}
           </p>
           <div className="flex items-start gap-2 text-xs text-slate-300 break-words">
             <MapPin className="w-4 h-4 text-[#7CC4F2] shrink-0 mt-0.5" />
@@ -210,7 +212,8 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
       <div className="border-t border-white/10 bg-[#202C46]">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300 text-center sm:text-left">
           <p>
-            &copy; {new Date().getFullYear()} {settings.companyName}. All rights reserved.
+            {settings.footer?.copyrightText ||
+              `© ${new Date().getFullYear()} ${settings.companyName}. All rights reserved.`}
           </p>
           <p className="text-slate-400">
             {settings.brandName} &middot; {settings.tagline}

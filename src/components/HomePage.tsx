@@ -31,8 +31,10 @@ import {
   CompanySettingsRecord,
   PageRoute,
   ProductRecord,
+  ServiceRecord,
   StaffMemberRecord,
   VideoDisplayRecord,
+  WebsiteSectionRecord,
 } from '../types.ts';
 
 interface HomePageProps {
@@ -42,6 +44,8 @@ interface HomePageProps {
   blogPosts: BlogPostRecord[];
   staff: StaffMemberRecord[];
   videos: VideoDisplayRecord[];
+  services?: ServiceRecord[];
+  websiteSections?: WebsiteSectionRecord[];
   t: TranslationDictionary;
   onNavigate: (
     page: PageRoute,
@@ -55,6 +59,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   products,
   blogPosts,
   videos,
+  services = [],
+  websiteSections = [],
   t,
   onNavigate,
 }) => {
@@ -112,26 +118,32 @@ export const HomePage: React.FC<HomePageProps> = ({
     },
   ];
 
-  const promoBanners = [
-    {
-      title: 'Buy quality for life get more',
-      subtitle: 'ምንጣፍ & መስገጃ Collections — Built for Homes, Hotels & Mosques',
-      image: '/assets/aistudio/carpat_5_baa57872.jpeg',
-      categoryId: 'cat-1',
-    },
-    {
-      title: 'Buy quality for life get more',
-      subtitle: 'ፍራሽ — Mattresses & Bedroom Comfort Engineered for Rest',
-      image: '/assets/aistudio/fom_1_f0dce360.webp',
-      categoryId: 'cat-4',
-    },
-    {
-      title: 'Buy quality for life get more',
-      subtitle: 'ሳውንድ ፕሩፍ & የስቲዲዮ ማትሪልያ — Professional Studio Acoustic Solutions',
-      image: '/assets/aistudio/studio_1_6b523252.webp',
-      categoryId: 'cat-5',
-    },
-  ];
+  const promoBanners =
+    settings.homepage?.promoBanners && settings.homepage.promoBanners.length > 0
+      ? settings.homepage.promoBanners
+      : [
+          {
+            id: 'pb-1',
+            title: 'Buy quality for life get more',
+            subtitle: 'ምንጣፍ & መስገጃ Collections — Built for Homes, Hotels & Mosques',
+            image: '/assets/aistudio/carpat_5_baa57872.jpeg',
+            categoryId: 'cat-1',
+          },
+          {
+            id: 'pb-2',
+            title: 'Buy quality for life get more',
+            subtitle: 'ፍራሽ — Mattresses & Bedroom Comfort Engineered for Rest',
+            image: '/assets/aistudio/fom_1_f0dce360.webp',
+            categoryId: 'cat-4',
+          },
+          {
+            id: 'pb-3',
+            title: 'Buy quality for life get more',
+            subtitle: 'ሳውንድ ፕሩፍ & የስቲዲዮ ማትሪልያ — Professional Studio Acoustic Solutions',
+            image: '/assets/aistudio/studio_1_6b523252.webp',
+            categoryId: 'cat-5',
+          },
+        ];
 
   const handlePwaClick = async () => {
     setInstallNotice(null);
@@ -187,9 +199,40 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  return (
-    <div>
-      {/* 1. HERO SECTION */}
+  const DEFAULT_SECTION_KEYS = [
+    'hero',
+    'categories',
+    'featured',
+    'videos',
+    'benefits',
+    'repair',
+    'promos',
+    'blog',
+    'app',
+    'newsletter',
+    'map',
+  ];
+
+  const orderedSections: WebsiteSectionRecord[] =
+    websiteSections.length > 0
+      ? [...websiteSections].sort((a, b) => a.order - b.order)
+      : DEFAULT_SECTION_KEYS.map((key, idx) => ({
+          id: `default_${key}`,
+          key,
+          title: key,
+          subtitle: '',
+          type: 'builtin' as const,
+          visible: true,
+          order: idx + 1,
+        }));
+
+  const isSectionVisible = (key: string) => {
+    const match = orderedSections.find((s) => s.key === key);
+    return match ? match.visible !== false : true;
+  };
+
+  const builtinSections: Record<string, React.ReactNode> = {
+    hero: isSectionVisible('hero') ? (
       <section className="relative overflow-hidden bg-gradient-to-br from-[#293858] via-[#243250] to-[#1A2640] text-white">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 py-10 sm:py-12 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 min-w-0 space-y-5">
@@ -250,8 +293,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 2. PRODUCT CATEGORIES SECTION (8 CATEGORIES) */}
+    categories: isSectionVisible('categories') ? (
       <section className="py-12 sm:py-14 bg-white dark:bg-[#0F172A]">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -307,8 +351,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 3. FEATURED PRODUCTS SECTION (8 ITEMS FROM TIRASE & KOMFORTER) */}
+    featured: isSectionVisible('featured') ? (
       <section className="py-12 sm:py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -401,9 +446,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 4. CENTERPIECE: MANUFACTURING & PRODUCT SHOWCASE */}
-      {videos.length > 0 && (
+    videos:
+      isSectionVisible('videos') && videos.length > 0 ? (
         <section className="py-12 sm:py-16 bg-white dark:bg-[#0F172A]">
           <div className="max-w-6xl 2xl:max-w-7xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2">
@@ -432,9 +478,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
         </section>
-      )}
+      ) : null,
 
-      {/* 5. SERVICES & BENEFITS (8 CARDS) */}
+    benefits: isSectionVisible('benefits') ? (
       <section className="py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
@@ -463,11 +509,53 @@ export const HomePage: React.FC<HomePageProps> = ({
               );
             })}
           </div>
+
+          {services.filter((s) => s.published).length > 0 && (
+            <div className="mt-8 pt-8 border-t border-slate-200 dark:border-slate-700/70">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {services
+                  .filter((s) => s.published)
+                  .sort((a, b) => a.displayOrder - b.displayOrder)
+                  .map((srv) => (
+                    <div
+                      key={srv.id}
+                      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] overflow-hidden flex flex-col justify-between shadow-xs"
+                    >
+                      <div>
+                        {srv.image && (
+                          <img src={srv.image} alt={srv.title} loading="lazy" className="w-full h-40 object-cover" />
+                        )}
+                        <div className="p-5 space-y-1.5">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1178B9]">
+                            {srv.category}
+                          </span>
+                          <h3 className="font-bold text-base text-[#293858] dark:text-white">{srv.title}</h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            {srv.shortDescription}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="px-5 pb-5">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(srv.ctaPage || 'contact')}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1178B9] hover:text-[#0D6096]"
+                        >
+                          {srv.ctaLabel || 'Request Service'}
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
+    ) : null,
 
-      {/* 5. REPAIR SERVICE PROMOTIONAL BANNER */}
-      {settings.repairDiscountEnabled && (
+    repair:
+      isSectionVisible('repair') && settings.repairDiscountEnabled ? (
         <section className="py-10 bg-[#293858] text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-start gap-4">
@@ -501,9 +589,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
           </div>
         </section>
-      )}
+      ) : null,
 
-      {/* 6. THREE SMALL PROMOTIONAL BANNERS */}
+    promos: isSectionVisible('promos') ? (
       <section className="py-12 bg-white dark:bg-[#0F172A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-5">
           {promoBanners.map((banner, idx) => (
@@ -531,8 +619,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
+    ) : null,
 
-      {/* 8. BLOG & CASE STUDIES PREVIEW */}
+    blog: isSectionVisible('blog') ? (
       <section className="py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -590,8 +679,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 9. MOBILE APP DOWNLOAD & PWA INSTALLATION SECTION */}
+    app: isSectionVisible('app') ? (
       <section className="py-12 sm:py-14 bg-[#293858] text-white">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 min-w-0 space-y-4">
@@ -691,8 +781,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 11. NEWSLETTER SUBSCRIPTION SECTION */}
+    newsletter: isSectionVisible('newsletter') ? (
       <section className="py-14 bg-white dark:bg-[#0F172A]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] p-6 sm:p-8 space-y-5">
@@ -761,9 +852,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+    ) : null,
 
-      {/* 12. COMPANY LOCATION GOOGLE MAP SECTION */}
-      {settings.mapEmbedUrl && settings.mapEmbedUrl.startsWith('https://www.google.com/maps/embed') && (
+    map:
+      isSectionVisible('map') &&
+      settings.mapEmbedUrl &&
+      settings.mapEmbedUrl.startsWith('https://www.google.com/maps/embed') ? (
         <section className="py-12 sm:py-14 bg-[#F3F5F8] dark:bg-[#16223B]">
           <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 min-w-0 space-y-4">
@@ -840,7 +934,57 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
         </section>
-      )}
+      ) : null,
+  };
+
+  return (
+    <div>
+      {orderedSections.map((sec) => {
+        if (!sec.visible) return null;
+        if (sec.type === 'builtin') {
+          return <React.Fragment key={sec.id}>{builtinSections[sec.key] || null}</React.Fragment>;
+        }
+        const toneCls =
+          sec.bgTone === 'navy'
+            ? 'bg-[#293858] text-white'
+            : sec.bgTone === 'alt'
+              ? 'bg-[#F3F5F8] dark:bg-[#16223B]'
+              : 'bg-white dark:bg-[#0F172A]';
+        return (
+          <section key={sec.id} className={`py-12 sm:py-14 ${toneCls}`}>
+            <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+              <div className={`${sec.image || sec.videoUrl ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-3`}>
+                {sec.subtitle && (
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#1178B9]">{sec.subtitle}</p>
+                )}
+                <h2 className="text-2xl sm:text-3xl font-extrabold">{sec.title}</h2>
+                {sec.body && <p className="text-sm sm:text-base opacity-85 leading-relaxed">{sec.body}</p>}
+                {sec.ctaLabel && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(sec.ctaTarget || 'products')}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-xs font-semibold"
+                  >
+                    {sec.ctaLabel}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              {(sec.image || sec.videoUrl) && (
+                <div className="lg:col-span-5">
+                  {sec.videoUrl ? (
+                    <video controls playsInline className="w-full rounded-2xl border border-white/15 bg-black">
+                      <source src={sec.videoUrl} type="video/mp4" />
+                    </video>
+                  ) : sec.image ? (
+                    <img src={sec.image} alt={sec.title} className="w-full h-64 object-cover rounded-2xl shadow-lg" />
+                  ) : null}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 };

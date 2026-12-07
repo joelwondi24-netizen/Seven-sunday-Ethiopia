@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatBirr } from '../utils/formatPrice.ts';
+import { isAnyAdminRole } from './admin/adminI18n.ts';
 import {
   AuthUser,
   BlogPostRecord,
@@ -106,12 +107,30 @@ export const BlogDetailsPage: React.FC<{
           className="w-full h-72 sm:h-96 object-cover rounded-2xl border border-slate-200 dark:border-slate-800"
         />
         <div className="space-y-3">
-          <span className="text-xs font-mono-tabular text-slate-500">{post.publishedAt}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {post.category && (
+              <span className="px-2.5 py-0.5 rounded bg-[#1178B9]/10 text-[#1178B9] text-xs font-bold">
+                {post.category}
+              </span>
+            )}
+            <span className="text-xs font-mono-tabular text-slate-500">{post.publishedAt}</span>
+          </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-[#293858] dark:text-white leading-tight">
             {post.title}
           </h1>
           <p className="text-base font-medium text-[#1178B9]">{post.summary}</p>
         </div>
+        {post.videoUrl && (
+          <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black aspect-video">
+            {post.videoUrl.includes('youtube.com') || post.videoUrl.includes('vimeo.com') ? (
+              <iframe src={post.videoUrl} title={post.title} className="w-full h-full border-0" allowFullScreen />
+            ) : (
+              <video controls playsInline className="w-full h-full object-cover">
+                <source src={post.videoUrl} type="video/mp4" />
+              </video>
+            )}
+          </div>
+        )}
         <div className="prose dark:prose-invert max-w-none space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed">
           {post.content.split('\n\n').map((para, i) => (
             <p key={i}>{para}</p>
@@ -127,72 +146,131 @@ export const AboutPage: React.FC<{
   settings: CompanySettingsRecord;
   staff?: StaffMemberRecord[];
   onNavigate: (page: PageRoute) => void;
-}> = ({ settings, onNavigate }) => (
-  <section className="py-12 bg-white dark:bg-[#0F172A]">
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-      <div className="grid lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#1178B9]">{settings.tagline}</span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#293858] dark:text-white">
-            About {settings.companyName}
-          </h1>
-          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {settings.brandName} operates as a full-scale manufacturing and trading enterprise serving Ethiopian homes,
-            hospitality groups, acoustic studios, construction contractors, and commercial resellers. Our slogan,
-            &ldquo;{settings.tagline}&rdquo;, and mission, &ldquo;{settings.headline}&rdquo;, guide every product line.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('products')}
-              className="px-5 py-2.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
-            >
-              Browse Our 8 Categories
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
-              className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-[#293858] dark:text-white"
-            >
-              Contact Sales Team
-            </button>
+}> = ({ settings, staff = [], onNavigate }) => {
+  const about = settings.about;
+  const visibleStaff = about?.showLeadership ? staff.filter((m) => m.published && !m.isPlaceholder) : [];
+  return (
+    <section className="py-12 bg-white dark:bg-[#0F172A]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        <div className="grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#1178B9]">{settings.tagline}</span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#293858] dark:text-white">
+              About {settings.companyName}
+            </h1>
+            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              {about?.profile ||
+                `${settings.brandName} operates as a full-scale manufacturing and trading enterprise serving Ethiopian homes, hospitality groups, acoustic studios, construction contractors, and commercial resellers. Our slogan, "${settings.tagline}", and mission, "${settings.headline}", guide every product line.`}
+            </p>
+            {about?.history && (
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{about.history}</p>
+            )}
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('products')}
+                className="px-5 py-2.5 rounded-lg bg-[#1178B9] hover:bg-[#0D6096] text-white text-sm font-semibold"
+              >
+                Browse Our 8 Categories
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('contact')}
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-[#293858] dark:text-white"
+              >
+                Contact Sales Team
+              </button>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <img
+              src={about?.images?.[0] || settings.heroBannerImage}
+              alt={settings.companyName}
+              className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg object-cover h-72"
+            />
           </div>
         </div>
-        <div className="lg:col-span-5">
-          <img
-            src={settings.heroBannerImage}
-            alt={settings.companyName}
-            className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg object-cover h-72"
-          />
-        </div>
-      </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
-          <Building2 className="w-6 h-6 text-[#1178B9]" />
-          <h2 className="font-bold text-lg text-[#293858] dark:text-white">Manufacturing & Trading Scope</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Covering ምንጣፍ, መስገጃ, አልሙኒየም ሺት, ፍራሽ, ሳውንድ ፕሩፍ, የስቲዲዮ ማትሪልያ, ትራስ — Tirase, and ኮንፈርት ብርድልብስ.
-          </p>
+        {(about?.mission || about?.vision) && (
+          <div className="grid md:grid-cols-2 gap-6">
+            {about.mission && (
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
+                <h2 className="font-bold text-lg text-[#293858] dark:text-white">Our Mission</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{about.mission}</p>
+              </div>
+            )}
+            {about.vision && (
+              <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
+                <h2 className="font-bold text-lg text-[#293858] dark:text-white">Our Vision</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{about.vision}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
+            <Building2 className="w-6 h-6 text-[#1178B9]" />
+            <h2 className="font-bold text-lg text-[#293858] dark:text-white">Manufacturing &amp; Trading Scope</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Covering ምንጣፍ, መስገጃ, አልሙኒየም ሺት, ፍራሽ, ሳውንድ ፕሩፍ, የስቲዲዮ ማትሪልያ, ትራስ — Tirase, and ኮንፈርት ብርድልብስ.
+            </p>
+          </div>
+          <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
+            <Shield className="w-6 h-6 text-[#1178B9]" />
+            <h2 className="font-bold text-lg text-[#293858] dark:text-white">Transparent Quality &amp; Pricing</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Standardized roll and panel dimensions paired with direct ETB catalog rates or personalized commercial quotes.
+            </p>
+          </div>
+          <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
+            <Wrench className="w-6 h-6 text-[#1178B9]" />
+            <h2 className="font-bold text-lg text-[#293858] dark:text-white">Repair &amp; After-Sales Service</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {settings.supportStatement} Dedicated repair assessments keep residential and studio investments performing.
+            </p>
+          </div>
         </div>
-        <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
-          <Shield className="w-6 h-6 text-[#1178B9]" />
-          <h2 className="font-bold text-lg text-[#293858] dark:text-white">Transparent Quality & Pricing</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Standardized roll and panel dimensions paired with direct ETB catalog rates or personalized commercial quotes.
-          </p>
-        </div>
-        <div className="p-6 rounded-xl bg-[#F3F5F8] dark:bg-[#16223B] space-y-2">
-          <Wrench className="w-6 h-6 text-[#1178B9]" />
-          <h2 className="font-bold text-lg text-[#293858] dark:text-white">Repair & After-Sales Service</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            {settings.supportStatement} Dedicated repair assessments keep residential and studio investments performing.
-          </p>
-        </div>
+
+        {about?.coreValues && about.coreValues.length > 0 && (
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+            <h2 className="font-bold text-lg text-[#293858] dark:text-white">Core Values</h2>
+            <div className="flex flex-wrap gap-2">
+              {about.coreValues.map((val, idx) => (
+                <span
+                  key={idx}
+                  className="px-3 py-1.5 rounded-lg bg-[#1178B9]/10 text-[#1178B9] text-xs font-semibold"
+                >
+                  {val}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {visibleStaff.length > 0 && (
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold text-[#293858] dark:text-white">Team &amp; Operations</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {visibleStaff.map((member) => (
+                <div
+                  key={member.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-[#16223B] overflow-hidden p-4 space-y-2"
+                >
+                  {member.photo && (
+                    <img src={member.photo} alt={member.name} className="w-full h-44 object-cover rounded-lg" />
+                  )}
+                  <h3 className="font-bold text-sm text-[#293858] dark:text-white">{member.name}</h3>
+                  <p className="text-xs text-[#1178B9] font-semibold">{member.title}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 /* ---------------- CONTACT, MAP & REPAIR PAGE ---------------- */
 export const ContactAndRepairPage: React.FC<{ settings: CompanySettingsRecord }> = ({ settings }) => {
@@ -772,6 +850,8 @@ export const AuthAccountPage: React.FC<{
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setErrorMsg(data.error || 'Sign in failed.');
+    } else if (data.requires2fa) {
+      onNavigate('admin');
     } else {
       onAuthChange(data.user);
     }
@@ -840,7 +920,7 @@ export const AuthAccountPage: React.FC<{
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {user.role === 'admin' && (
+              {isAnyAdminRole(user.role) && (
                 <button
                   type="button"
                   onClick={() => onNavigate('admin')}

@@ -272,11 +272,13 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const [size, setSize] = useState(product?.size || '');
   const [qty, setQty] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(product?.image || '');
 
   useEffect(() => {
     if (product) {
       setSize(product.size);
       setQty(1);
+      setSelectedImage(product.image);
     }
   }, [product]);
 
@@ -329,6 +331,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     );
   }
 
+  const galleryImages = Array.from(new Set([product.image, ...(product.gallery || [])].filter(Boolean)));
+  const activeHeroImage = selectedImage || product.image;
+
   return (
     <section className="py-8 sm:py-10 bg-white dark:bg-[#0F172A]">
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 space-y-12">
@@ -342,8 +347,28 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
         </button>
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-6 min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-slate-900">
-            <img src={product.image} alt={product.name} className="w-full max-h-[480px] object-cover" />
+          <div className="lg:col-span-6 min-w-0 space-y-3">
+            <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-[#F3F5F8] dark:bg-slate-900">
+              <img src={activeHeroImage} alt={product.name} className="w-full max-h-[480px] object-cover" />
+            </div>
+            {galleryImages.length > 1 && (
+              <div className="grid grid-cols-5 gap-2">
+                {galleryImages.map((imgUrl, idx) => (
+                  <button
+                    key={imgUrl + idx}
+                    type="button"
+                    onClick={() => setSelectedImage(imgUrl)}
+                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                      activeHeroImage === imgUrl
+                        ? 'border-[#1178B9] ring-2 ring-[#1178B9]/30'
+                        : 'border-slate-200 dark:border-slate-800 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={imgUrl} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-6 min-w-0 space-y-5 lg:sticky lg:top-24">
@@ -371,6 +396,22 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {product.fullDescription}
             </p>
+
+            {product.specifications && product.specifications.length > 0 && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden text-xs">
+                <div className="px-3.5 py-2 bg-[#F3F5F8] dark:bg-slate-800 font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Specifications
+                </div>
+                <dl className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {product.specifications.map((spec, idx) => (
+                    <div key={idx} className="px-3.5 py-2 flex items-center justify-between gap-4">
+                      <dt className="font-semibold text-slate-500 dark:text-slate-400">{spec.label}</dt>
+                      <dd className="font-semibold text-[#293858] dark:text-white text-right">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>

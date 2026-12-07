@@ -1,4 +1,18 @@
-export type UserRole = 'customer' | 'admin';
+export type UserRole =
+  | 'customer'
+  | 'admin'
+  | 'super_admin'
+  | 'administrator'
+  | 'content_manager'
+  | 'media_manager'
+  | 'editor';
+
+export type AdminRoleId =
+  | 'super_admin'
+  | 'administrator'
+  | 'content_manager'
+  | 'media_manager'
+  | 'editor';
 
 export type PageRoute =
   | 'home'
@@ -29,6 +43,11 @@ export interface CategoryRecord {
   enabled: boolean;
 }
 
+export interface ProductSpecification {
+  label: string;
+  value: string;
+}
+
 export interface ProductRecord {
   id: string;
   sku: string;
@@ -40,6 +59,8 @@ export interface ProductRecord {
   shortDescription: string;
   fullDescription: string;
   image: string;
+  gallery?: string[];
+  specifications?: ProductSpecification[];
   stockStatus: 'In Stock' | 'Made to Order' | 'Low Stock' | 'Out of Stock';
   stockQty: number;
   featured: boolean;
@@ -92,6 +113,39 @@ export interface AuthUser {
   email: string;
   phone: string;
   role: UserRole;
+  normalizedRole?: AdminRoleId | 'customer';
+  permissions?: string[];
+  twoFactorEnabled?: boolean;
+  suspended?: boolean;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  normalizedRole: AdminRoleId;
+  permissionsOverride: string[];
+  suspended: boolean;
+  twoFactorEnabled: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminRoleRecord {
+  id: AdminRoleId;
+  name: string;
+  description: string;
+  permissions: string[];
+  isSystem: boolean;
+}
+
+export interface AdminPermissionRecord {
+  key: string;
+  label: string;
+  group: string;
+  description: string;
 }
 
 export interface BlogPostRecord {
@@ -101,6 +155,10 @@ export interface BlogPostRecord {
   summary: string;
   content: string;
   bannerImage: string;
+  videoUrl?: string;
+  category?: string;
+  status?: 'published' | 'draft' | 'scheduled';
+  scheduledAt?: string | null;
   seoTitle: string;
   seoDescription: string;
   published: boolean;
@@ -140,6 +198,121 @@ export interface VideoDisplayRecord {
   posterImage: string;
   published: boolean;
   createdAt: string;
+}
+
+export interface ServiceRecord {
+  id: string;
+  title: string;
+  amharicTitle: string;
+  shortDescription: string;
+  fullDescription: string;
+  category: string;
+  image: string;
+  videoUrl: string;
+  ctaLabel: string;
+  ctaPage: PageRoute;
+  displayOrder: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MediaItemRecord {
+  id: string;
+  title: string;
+  description: string;
+  altText: string;
+  url: string;
+  type: 'image' | 'video';
+  mimeType: string;
+  fileName: string;
+  folder: string;
+  sizeBytes: number;
+  width?: number;
+  height?: number;
+  tags: string[];
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MediaFolderRecord {
+  id: string;
+  name: string;
+  slug: string;
+  createdAt: string;
+}
+
+export interface MediaGalleryRecord {
+  id: string;
+  name: string;
+  description: string;
+  mediaIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WebsiteSectionRecord {
+  id: string;
+  key: string;
+  title: string;
+  subtitle: string;
+  type: 'builtin' | 'custom';
+  visible: boolean;
+  order: number;
+  body?: string;
+  image?: string;
+  videoUrl?: string;
+  ctaLabel?: string;
+  ctaTarget?: PageRoute;
+  bgTone?: 'white' | 'alt' | 'navy';
+}
+
+export interface WebsitePageRecord {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  published: boolean;
+  updatedAt: string;
+}
+
+export interface AdminNotificationRecord {
+  id: string;
+  type: 'order' | 'inquiry' | 'stock' | 'security' | 'system' | 'content';
+  title: string;
+  message: string;
+  targetTab: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface LoginActivityRecord {
+  id: string;
+  email: string;
+  role: string;
+  success: boolean;
+  ip: string;
+  userAgent: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface BackupRecord {
+  id: string;
+  fileName: string;
+  type: 'manual' | 'scheduled' | 'pre_restore';
+  sizeBytes: number;
+  checksum: string;
+  createdBy: string;
+  includesDatabase: boolean;
+  includesConfig: boolean;
+  createdAt: string;
+}
+
+export interface VisitorStatsRecord {
+  totalVisits: number;
+  daily: Record<string, number>;
 }
 
 export interface NewsletterSubscriberRecord {
@@ -185,6 +358,22 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export interface NavLinkConfig {
+  id: string;
+  page: PageRoute;
+  label: string;
+  visible: boolean;
+  order: number;
+}
+
+export interface PromoBannerConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  categoryId: string;
+}
+
 export interface CompanySettingsRecord {
   companyName: string;
   brandName: string;
@@ -216,6 +405,8 @@ export interface CompanySettingsRecord {
     tiktok: string;
     youtube: string;
     twitter: string;
+    telegram?: string;
+    linkedin?: string;
   };
   appDownload: {
     androidApkUrl: string;
@@ -232,16 +423,73 @@ export interface CompanySettingsRecord {
   seo: {
     siteTitle: string;
     metaDescription: string;
+    keywords?: string;
     canonicalBase: string;
+    ogImage?: string;
+    socialDescription?: string;
+    googleSiteVerification?: string;
+    googleAnalyticsId?: string;
+    robotsTxt?: string;
+    sitemapEnabled?: boolean;
+    pageMeta?: Record<string, { title: string; description: string }>;
   };
   emailTemplates: {
     orderConfirmationNote: string;
     registrationNote: string;
     newsletterFooterNote: string;
   };
+  homepage?: {
+    heroCtaPrimaryLabel: string;
+    heroCtaSecondaryLabel: string;
+    heroCtaTertiaryLabel: string;
+    featuredTitle: string;
+    featuredSubtitle: string;
+    promoBanners: PromoBannerConfig[];
+  };
+  about?: {
+    profile: string;
+    history: string;
+    mission: string;
+    vision: string;
+    coreValues: string[];
+    images: string[];
+    showLeadership: boolean;
+  };
+  footer?: {
+    description: string;
+    logoUrl: string;
+    copyrightText: string;
+    newsletterTitle: string;
+    newsletterDescription: string;
+    quickLinks: Array<{ label: string; page: PageRoute }>;
+  };
+  appearance?: {
+    primaryColor: string;
+    secondaryColor: string;
+    hoverColor: string;
+    backgroundColor: string;
+    altSurfaceColor: string;
+    fontDisplay: string;
+    fontBody: string;
+    buttonStyle: 'rounded' | 'square' | 'pill';
+    faviconUrl: string;
+    navLinks: NavLinkConfig[];
+  };
+  operations?: {
+    defaultLanguage: string;
+    enabledLanguages: string[];
+    currencyCode: string;
+    currencyLabel: string;
+    timezone: string;
+    maintenanceMode: boolean;
+    maintenanceMessage: string;
+    backupSchedule: 'off' | 'daily' | 'weekly';
+    lastScheduledBackupAt: string | null;
+  };
 }
 
 export interface AdminOverviewPayload {
+  currentUser: AuthUser;
   stats: {
     totalOrders: number;
     pendingOrders: number;
@@ -252,14 +500,34 @@ export interface AdminOverviewPayload {
     lowStockProducts: number;
     registeredCustomers: number;
     newsletterSubscribers: number;
+    totalVisitors: number;
+    totalPublishedArticles: number;
+    pendingDrafts: number;
+    totalImages: number;
+    totalVideos: number;
+    totalAdmins: number;
+    unreadNotifications: number;
   };
+  visitorStats: VisitorStatsRecord;
   orders: OrderRecord[];
   products: ProductRecord[];
   categories: CategoryRecord[];
+  services: ServiceRecord[];
   blogPosts: BlogPostRecord[];
   staff: StaffMemberRecord[];
   faqs: FaqEntryRecord[];
   videos: VideoDisplayRecord[];
+  mediaLibrary: MediaItemRecord[];
+  mediaFolders: MediaFolderRecord[];
+  mediaGalleries: MediaGalleryRecord[];
+  websitePages: WebsitePageRecord[];
+  websiteSections: WebsiteSectionRecord[];
+  admins: AdminUserSummary[];
+  adminRoles: AdminRoleRecord[];
+  adminPermissions: AdminPermissionRecord[];
+  notifications: AdminNotificationRecord[];
+  loginActivity: LoginActivityRecord[];
+  backups: BackupRecord[];
   subscribers: NewsletterSubscriberRecord[];
   contacts: ContactSubmissionRecord[];
   emailLogs: EmailLogRecord[];
