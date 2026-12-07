@@ -1452,7 +1452,7 @@ function createInitialDb(): DatabaseSchema {
       {
         id: 'usr_admin_ss',
         fullName: 'koda gdalya (Admin)',
-        email: 'admin@sevensunday.et',
+        email: 'kamilshure07@gmai.com',
         phone: '+251-933-77-77-71',
         role: 'super_admin',
         passwordHash: hashPassword('Admin@SevenSunday2026'),
@@ -1904,6 +1904,10 @@ export function loadDb(): DatabaseSchema {
     const migratedUsers = rawUsers.map((u) => {
       const next = { ...u };
       if (next.id === 'usr_admin_ss') {
+        if (next.email === 'admin@sevensunday.et') {
+          next.email = 'kamilshure07@gmai.com';
+          migrated = true;
+        }
         if (next.phone === '+25100000000' || next.phone === '0933777771') {
           next.phone = '+251-933-77-77-71';
           migrated = true;
